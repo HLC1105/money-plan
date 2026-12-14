@@ -69,6 +69,7 @@
     tr.sec-header.sec-trf td { background: #f3e8ff; color: #581c87; border-top-color: #d8b4fe; }
     tr.sec-header.sec-csh td { background: #fff7ed; color: #9a3412; border-top-color: #fed7aa; }
     tr.sec-header.sec-ext td { background: #fef2f2; color: #991b1b; border-top-color: #fecaca; }
+    tr.sec-header.sec-crd td { background: #fffbeb; color: #92400e; border-top-color: #fde68a; }
     tr.check-row { cursor: pointer; transition: background 0.15s; }
     tr.check-row:hover { background: #f8fafc; }
     tr.check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; vertical-align: middle; }
@@ -82,6 +83,7 @@
     .tag-pre { background: #ede9fe; color: #5b21b6; }
     .tag-csh { background: #ffedd5; color: #c2410c; }
     .tag-ext { background: #fee2e2; color: #b91c1c; }
+    .tag-crd { background: #fef3c7; color: #92400e; }
     .tag-sur { background: #d1fae5; color: #047857; }
 
     /* Embedded Panels */
@@ -149,7 +151,7 @@
     <div class="stat-val" style="color:#c2410c;" id="stat-cash-out">$0</div>
   </div>
   <div class="stat-card">
-    <div class="stat-label">本月實際總結餘</div>
+    <div class="stat-label">本月實際總結餘（含刷卡）</div>
     <div class="stat-val" id="stat-surplus">$0</div>
   </div>
 </div>
@@ -203,7 +205,7 @@
   </div>
 </div>
 
-<!-- ==================== 區塊二（調整至收入與支出之間）：發薪日 SOP 檢核表 ==================== -->
+<!-- ==================== 區塊二：發薪日 SOP 檢核表 ==================== -->
 <div class="card card-sop">
   <div class="card-title">
     <span>✅ 每月 5 號發薪日零手續費轉帳 SOP</span>
@@ -212,11 +214,11 @@
   <div id="sop-list"></div>
 </div>
 
-<!-- ==================== 區塊三：本月支出明細（自動扣款／轉帳／現金／突發額外支出） ==================== -->
+<!-- ==================== 區塊三：本月支出明細 ==================== -->
 <div class="card card-exp">
   <div class="card-title">
     <div>
-      <span>📑 本月支出明細（扣款・轉帳・現金・突發額外支出）</span>
+      <span>📑 本月支出明細（扣款・轉帳・現金・突發額外支出・刷卡）</span>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <span class="badge badge-done" id="exp-progress">已核對 0 / 0 項</span>
@@ -227,7 +229,7 @@
     <thead>
       <tr>
         <th class="chk-col">完成</th>
-        <th>扣款／轉帳／現金／額外支出說明</th>
+        <th>扣款／轉帳／現金／額外支出／刷卡說明</th>
         <th class="num">金額 (TWD)</th>
       </tr>
     </thead>
@@ -252,25 +254,24 @@
     </div>
   </div>
 
-  <!-- 突發／額外刷卡記錄區（獨立記錄每筆突然刷卡，方便對帳） -->
+  <!-- 突發／額外刷卡記錄區 -->
   <div class="sub-panel" style="background:#fffbeb; border-color:#fde68a;">
     <div class="sub-panel-title" style="color:#92400e;">
-      <span>💳 突發／額外刷卡記錄（隨時記下臨時刷卡明細）</span>
+      <span>💳 突發／額外刷卡記錄（隨時記下臨時刷卡明細，同步計入當月結餘）</span>
       <span class="badge badge-amber">本月刷卡合計：<strong id="card-log-subtotal">$0</strong></span>
     </div>
-    <div class="sub-panel-hint">有突然刷卡時隨時記下來，方便下個月對帳單或安排全額繳清（不自動扣減固定預算表，可點選勾選已處理）：</div>
+    <div class="sub-panel-hint">有突然刷卡時隨時記下來，上方支出表與「本月實際總結餘」會同步扣減，方便掌握真實現金結餘：</div>
     <div class="add-form">
       <select id="new-card-name">
+        <option value="金融簽帳卡">金融簽帳卡</option>
         <option value="中信卡">中信卡</option>
         <option value="台新卡">台新卡</option>
         <option value="一銀卡">一銀卡</option>
-        <option value="其他卡片">其他卡片</option>
       </select>
       <input type="text" id="new-card-note" placeholder="日期與刷卡項目（例：12/15 藥局刷卡）">
       <input type="number" id="new-card-amt" placeholder="刷卡金額 (元)" min="1">
       <button class="add-btn add-btn-amber" onclick="addCardSwipe()">＋ 新增刷卡</button>
     </div>
-    <div class="log-list" id="card-log-list"></div>
   </div>
 </div>
 
@@ -341,7 +342,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（含舊分期尾款）", 8750],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（建議改金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -360,7 +361,7 @@ const budgetData = {
       ["生活餐費＋日用雜支（1月壓縮現金本）", 6000]
     ],
     sop: [
-      "1/5 固定薪資入帳上海銀行（$36,232）：先轉 $1,700 進中信活存供簽帳卡扣雲端訂閱",
+      "1/5 固定薪資入帳上海銀行（$36,232）：先轉 $1,700 進簽帳卡／活存供雲端訂閱扣款",
       "領出【現金支出】$9,200（生活費 $6,000 ＋ 電費 $2,000 ＋ 回診拿藥 $1,200）",
       "將剩餘薪水轉入連線銀行【主帳戶】，保留 $12,254 扣兩筆信貸，並透過全國繳費網繳台新（$1,680+$10手續費）與轉繳一銀（$1,800）",
       "1/26 領到普發現金（可在上方浮動收入新增 $30,000）與年終後，轉帳結清延後繳納的安親班（$15,950）與 1 月缺口"
@@ -373,7 +374,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -390,9 +391,9 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "2/5 固定薪資入帳中信（$41,454）：留 $4,150 扣中信卡 ＋ $1,700 簽帳卡訂閱",
+      "2/5 固定薪資入帳中信（$41,454）：留 $4,150 扣中信卡，雲端訂閱 $1,600 改由金融簽帳卡扣款",
       "7-11 ATM 一次領出本月【全部現金支出】$11,200（生活 $7,000 ＋ 電費 $2,000 ＋ 回診 $1,200 ＋ 追星 $1,000）",
-      "中信剩餘 $24,404 單筆免手續費轉入連線銀行【主帳戶】（加上配偶家用 $15,000 ＝ $39,404）",
+      "中信剩餘轉入連線銀行【主帳戶】（加上配偶家用 $15,000）",
       "從連線【主帳戶】轉入【口袋帳戶】週期預存 $8,000（英文 $4,000 ＋ 保險 $4,000，從 $0 開始累積）",
       "從連線【主帳戶】繳納台新（全國繳費網 $1,680+$10）、免手續費轉帳一銀（$1,800）、安親班（$11,030）、哥哥保險（$2,075），並留足 $12,254 扣信貸"
     ]
@@ -404,7 +405,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -421,7 +422,7 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "3/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
+      "3/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
       "從連線【主帳戶】轉入【口袋帳戶】週期預存 $9,000（英文 $5,000 ＋ 保險 $4,000）",
       "完成各項轉帳繳費（台新全國繳費網 $1,690、一銀 $1,800、安親班 $10,400、哥哥保險 $2,075）",
       "月底從【口袋帳戶】轉出 $8,200 準時繳清弟弟英文班（英文池存滿 $9,000 → 剩 $800）"
@@ -434,7 +435,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -452,7 +453,7 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "4/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出本月【全部現金】$8,200（生活 $4,000 ＋ 電費 $2,000 ＋ 回診 $1,200 ＋ 追星 $1,000）",
+      "4/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出本月【全部現金】$8,200（生活 $4,000 ＋ 電費 $2,000 ＋ 回診 $1,200 ＋ 追星 $1,000）",
       "剩餘轉入連線【主帳戶】，一銀本月起調高轉帳還款至 $4,170 加速清零",
       "完成各項轉帳繳費（台新 $1,690、牌照稅 $7,120、安親班 $10,400、哥哥保險 $2,075），並轉入【口袋帳戶】預存 $3,000"
     ]
@@ -464,7 +465,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -481,7 +482,7 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "5/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
+      "5/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
       "轉入【口袋帳戶】週期預存 $6,000（英文 $3,000 ＋ 保險 $3,000）",
       "5/28 前從【口袋帳戶】轉出繳清弟弟半年保費 $12,969（保險池存滿 $13,000 → 剩 $31）"
     ]
@@ -493,7 +494,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -511,7 +512,7 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "6/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$10,200，剩餘轉連線【主帳戶】",
+      "6/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$10,200，剩餘轉連線【主帳戶】",
       "從連線【主帳戶】轉帳繳納安親班月費（$10,400）＋ 下學期教材費（$4,000）",
       "轉入【口袋帳戶】英文預存 $4,000，月底轉出繳英文班 $8,200（存滿 $8,800 → 剩 $600）"
     ]
@@ -523,7 +524,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -540,7 +541,7 @@ const budgetData = {
       ["生活餐費＋日用雜支（7月精簡現金本）", 4000]
     ],
     sop: [
-      "7/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$7,200（生活 $4,000 ＋ 電費 $2,000 ＋ 回診 $1,200）",
+      "7/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$7,200（生活 $4,000 ＋ 電費 $2,000 ＋ 回診 $1,200）",
       "剩餘轉入連線【主帳戶】，轉帳繳納暑假安親班 $15,000 與汽機車燃料稅 $5,700",
       "本月【口袋帳戶】週期預存暫停提撥（$0），主帳戶留足 $12,254 扣信貸"
     ]
@@ -552,7 +553,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -568,7 +569,7 @@ const budgetData = {
       ["生活餐費＋日用雜支（現金預算本）", 5000]
     ],
     sop: [
-      "8/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$8,200，剩餘轉連線【主帳戶】",
+      "8/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$8,200，剩餘轉連線【主帳戶】",
       "轉入【口袋帳戶】週期預存 $5,000（英文 $3,000 ＋ 保險 $2,000）",
       "完成各項轉帳繳費（台新 $1,690、一銀 $4,170、安親班 $15,000、哥哥保險 $2,075）"
     ]
@@ -580,7 +581,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -598,7 +599,7 @@ const budgetData = {
     ],
     sop: [
       "🎉 里程碑：本月轉帳繳完第一銀行 $4,170 後，第一銀行正式清零！下個月起釋放 $4,170 啟動【親友還款專戶】",
-      "9/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$10,200，剩餘轉連線【主帳戶】",
+      "9/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$10,200，剩餘轉連線【主帳戶】",
       "轉入【口袋帳戶】週期預存 $8,000（英文 $5,000 ＋ 保險 $3,000），月底轉出繳英文 $8,200（剩 $400）"
     ]
   },
@@ -609,7 +610,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -626,7 +627,7 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "10/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
+      "10/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
       "原一銀 $4,170 改轉帳給「親友還款第 1 順位：朋友 A（總欠 $8,500）」第 1 期，並在下方親友專戶登錄",
       "轉入【口袋帳戶】週期預存 $7,000（英文 $3,000 ＋ 保險 $4,000）"
     ]
@@ -638,7 +639,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -655,7 +656,7 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "11/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
+      "11/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
       "🎉 親友還款 $4,170（加上結餘 $160）轉帳結清第 1 順位「朋友 A（$8,500）」，並在下方親友專戶登錄！",
       "11/28 前從【口袋帳戶】轉出繳清弟弟半年保費 $12,969（保險池存滿 $13,031 → 剩 $62）"
     ]
@@ -667,7 +668,7 @@ const budgetData = {
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
-      ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
+      ["雲端訂閱（金融簽帳卡扣款）", 1600],
       ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
@@ -684,18 +685,18 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "12/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
+      "12/5 固定薪資入帳中信：留 $4,150 扣中信卡，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
       "🎉 親友還款 $4,170 一次結清第 2 順位「朋友 B（淨欠 $3,238）」，剩餘 $932 轉入第 3 順位「舅舅」",
       "轉入【口袋帳戶】預存 $4,000，月底轉出繳英文 $8,200（存滿 $8,400 → 剩 $200）"
     ]
   }
 };
 
-// 親友還款專戶基本資料（總計 $59,449）[span_1](start_span)[span_1](end_span)
+// 親友還款專戶基本資料（總計 $59,449）
 const friendTargets = [
-  { id: "friendA", name: "第 1 順位：朋友 A", total: 8500, detail: "不急著要｜預計 2027/10～11 月（2 個月）結清", color: "#0d9488" },[span_2](start_span)[span_2](end_span)
-  { id: "friendB", name: "第 2 順位：朋友 B", total: 3238, detail: "原欠機票 $4,200 ＋ 門票 $3,600 － 代刷門票 $4,562 ＝ 淨欠 $3,238｜預計 2027/12 一次結清", color: "#0284c7" },[span_3](start_span)[span_3](end_span)
-  { id: "uncle",   name: "第 3 順位：舅舅",   total: 32613, detail: "借款 $27,000 ＋ 包裹 $2,113 ＋ 香煙 $1,700 ＋ 門票 $1,800｜預計 2028/01～08 月接力清償", color: "#d97706" },[span_4](start_span)[span_4](end_span)
+  { id: "friendA", name: "第 1 順位：朋友 A", total: 8500, detail: "不急著要｜預計 2027/10～11 月（2 個月）結清", color: "#0d9488" },
+  { id: "friendB", name: "第 2 順位：朋友 B", total: 3238, detail: "原欠機票 $4,200 ＋ 門票 $3,600 － 代刷門票 $4,562 ＝ 淨欠 $3,238｜預計 2027/12 一次結清", color: "#0284c7" },
+  { id: "uncle",   name: "第 3 順位：舅舅",   total: 32613, detail: "借款 $27,000 ＋ 包裹 $2,113 ＋ 香煙 $1,700 ＋ 門票 $1,800｜預計 2028/01～08 月接力清償", color: "#d97706" },
   { id: "sister",  name: "第 4 順位：妹妹",   total: 15098, detail: "不急著還｜預計 2028/09～12 月最後一棒接力清償", color: "#7c3aed" }
 ];
 
@@ -800,42 +801,18 @@ function addCardSwipe() {
     return;
   }
   const list = getCardSwipes();
-  list.push({ id: Date.now(), card, note, amt, done: false });
+  list.push({ id: Date.now(), card, note, amt });
   localStorage.setItem(`card_swipes_2027_m${currentMonth}`, JSON.stringify(list));
   noteEl.value = "";
   amtEl.value = "";
-  renderCardSwipes();
-}
-
-function toggleCardSwipeDone(id) {
-  const list = getCardSwipes().map(item => item.id === id ? { ...item, done: !item.done } : item);
-  localStorage.setItem(`card_swipes_2027_m${currentMonth}`, JSON.stringify(list));
-  renderCardSwipes();
+  renderMonth();
 }
 
 function deleteCardSwipe(id, event) {
   event.stopPropagation();
   const list = getCardSwipes().filter(item => item.id !== id);
   localStorage.setItem(`card_swipes_2027_m${currentMonth}`, JSON.stringify(list));
-  renderCardSwipes();
-}
-
-function renderCardSwipes() {
-  const list = getCardSwipes();
-  const sum = list.reduce((acc, item) => acc + item.amt, 0);
-  document.getElementById("card-log-subtotal").textContent = fmt(sum);
-
-  const logEl = document.getElementById("card-log-list");
-  if (list.length === 0) {
-    logEl.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; padding:6px 0;">本月尚無突發刷卡記錄</div>`;
-  } else {
-    logEl.innerHTML = list.slice().reverse().map(item => `
-      <div class="log-item" style="cursor:pointer; ${item.done ? 'opacity:0.55; text-decoration:line-through;' : ''}" onclick="toggleCardSwipeDone(${item.id})">
-        <span><input type="checkbox" ${item.done ? 'checked' : ''} style="margin-right:6px; accent-color:#d97706;" onclick="event.stopPropagation(); toggleCardSwipeDone(${item.id});"><strong>【${item.card}】</strong> ${item.note}</span>
-        <span><strong style="color:#92400e;">${fmt(item.amt)}</strong> <button class="del-btn" onclick="deleteCardSwipe(${item.id}, event)">刪除</button></span>
-      </div>
-    `).join("");
-  }
+  renderMonth();
 }
 
 // ==================== 親友還款專戶邏輯 ====================
@@ -936,6 +913,10 @@ function renderMonth() {
   const extBankSum = extExpSum - extCashSum;
   document.getElementById("ext-exp-subtotal").textContent = fmt(extExpSum);
 
+  const cardSwipesList = getCardSwipes();
+  const cardSwipesSum = cardSwipesList.reduce((acc, item) => acc + item.amt, 0);
+  document.getElementById("card-log-subtotal").textContent = fmt(cardSwipesSum);
+
   const totFixedInc = d.inc.self + d.inc.spouse;
   const totAllInc = totFixedInc + fltSum;
 
@@ -946,7 +927,7 @@ function renderMonth() {
 
   const totBankOut = totAuto + totTrf + totPre + extBankSum;
   const totCashOut = totCashBase + extCashSum;
-  const surplus = totAllInc - totBankOut - totCashOut;
+  const surplus = totAllInc - totBankOut - totCashOut - cardSwipesSum;
 
   document.getElementById("stat-inc").textContent = fmt(totAllInc);
   document.getElementById("stat-bank-out").textContent = fmt(totBankOut);
@@ -1004,7 +985,7 @@ function renderMonth() {
     };
   });
 
-  // ==================== 2. Render SOP Checklist (Between Income & Expense) ====================
+  // ==================== 2. Render SOP Checklist ====================
   const sopList = document.getElementById("sop-list");
   sopList.innerHTML = "";
   const savedChecks = JSON.parse(localStorage.getItem(`sop_2027_m${currentMonth}`) || "{}");
@@ -1074,8 +1055,20 @@ function renderMonth() {
     expRows += `<tr class="sub-total"><td></td><td>突發／額外支出小計</td><td class="num" style="color:#b91c1c;">${fmt(extExpSum)}</td></tr>`;
   }
 
-  // Group E: Final Surplus
-  expRows += `<tr class="sec-header" style="background:#d1fae5; color:#065f46; border-top-color:#6ee7b7;"><td colspan="3">🏦 五、扣除所有支出後的本月剩餘結餘</td></tr>`;
+  // Group E: Sudden Card Swipes
+  expRows += `<tr class="sec-header sec-crd"><td colspan="3">💳 五、本月突發／額外刷卡記錄</td></tr>`;
+  if (cardSwipesList.length === 0) {
+    expRows += `<tr><td></td><td style="color:var(--muted); font-size:0.82rem;">本月尚無突發刷卡記錄（可於下方黃框隨時新增）</td><td class="num" style="color:var(--muted);">$0</td></tr>`;
+  } else {
+    cardSwipesList.forEach(item => {
+      const delHtml = `<button class="del-btn" onclick="deleteCardSwipe(${item.id}, event)">刪除</button>`;
+      expRows += makeExpRow(`crd_${item.id}`, "tag-crd", item.card, `${item.note} ${delHtml}`, fmt(item.amt));
+    });
+    expRows += `<tr class="sub-total"><td></td><td>突發刷卡合計</td><td class="num" style="color:#92400e;">${fmt(cardSwipesSum)}</td></tr>`;
+  }
+
+  // Group F: Final Surplus
+  expRows += `<tr class="sec-header" style="background:#d1fae5; color:#065f46; border-top-color:#6ee7b7;"><td colspan="3">🏦 六、扣除所有支出與刷卡後的本月實際結餘</td></tr>`;
   expRows += makeExpRow("sur_transfer", "tag-sur", "剩餘結餘", "本月實際總結餘（轉入國泰世華／浮動分配）", (surplus > 0 ? "+" : "") + fmt(surplus));
 
   expTbody.innerHTML = expRows;
@@ -1112,8 +1105,6 @@ function renderMonth() {
   document.getElementById("eng-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bEng / 8200) * 100)) + "%";
   document.getElementById("ins-pool-text").textContent = currentMonth === 1 ? "目前起始 $0（2月起蓄水）" : `口袋內保險池餘額：${fmt(bIns)}`;
   document.getElementById("ins-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bIns / 12969) * 100)) + "%";
-
-  renderCardSwipes();
 }
 
 function resetIncChecks() {
