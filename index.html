@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #f6f4fc;
-      --card: #ffffff;
+      --card: rgba(255, 255, 255, 0.94);
       --primary: #5b4cf5;
       --primary-dark: #4338ca;
       --primary-light: #eef2ff;
@@ -21,7 +21,19 @@
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 900px; margin: 0 auto; line-height: 1.5; }
+
+    /* 滿版淡雅娃娃造型背景（SJ 21週年 & miniteen 風格元素） */
+    body {
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg opacity='0.14'%3E%3C!-- 貓耳娃娃 (예냥이 YENYANGIE) --%3E%3Cg transform='translate(20,18)'%3E%3Cpolygon points='10,20 4,4 20,12' fill='%232563eb'/%3E%3Cpolygon points='38,20 44,4 28,12' fill='%232563eb'/%3E%3Ccircle cx='24' cy='26' r='17' fill='%2393c5fd'/%3E%3Ccircle cx='18' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Cpath d='M21,30 Q24,33 27,30' stroke='%231e1b4b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%233b82f6'/%3E%3C/g%3E%3C!-- 圓耳小熊娃娃 (달베니 DALVENY) --%3E%3Cg transform='translate(135,22)'%3E%3Ccircle cx='12' cy='11' r='7' fill='%23a78bfa'/%3E%3Ccircle cx='36' cy='11' r='7' fill='%23a78bfa'/%3E%3Ccircle cx='24' cy='26' r='17' fill='%23ddd6fe'/%3E%3Ccircle cx='18' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Cellipse cx='24' cy='30' rx='3' ry='2' fill='%23ec4899'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%238b5cf6'/%3E%3C/g%3E%3C!-- 尖耳狐狸娃娃 (폭덩이 FOXDUNGEE) --%3E%3Cg transform='translate(32,122)'%3E%3Cpolygon points='8,22 2,2 19,12' fill='%23f472b6'/%3E%3Cpolygon points='40,22 46,2 29,12' fill='%23f472b6'/%3E%3Ccircle cx='24' cy='26' r='17' fill='%23fbcfe8'/%3E%3Ccircle cx='18' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Cpath d='M21,30 Q24,33 27,30' stroke='%23be185d' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%23ec4899'/%3E%3C/g%3E%3C!-- 酷酷小精靈娃娃 (희첼 / 동해해 / 디팔이) --%3E%3Cg transform='translate(132,125)'%3E%3Ccircle cx='24' cy='26' r='17' fill='%23a5f3fc'/%3E%3Cpath d='M9,18 Q24,6 39,18' stroke='%230284c7' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='26' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='26' r='2.2' fill='%231e1b4b'/%3E%3Cpath d='M21,31 Q24,33 27,31' stroke='%230369a1' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%2306b6d4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
 
     /* Hero Header with Doll Lineup */
     header { background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 55%, #db2777 100%); color: white; padding: 20px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(91, 76, 245, 0.22); }
@@ -32,7 +44,7 @@
     .doll-chip { background: rgba(255,255,255,0.18); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .doll-chip:hover, .doll-chip.active { background: #fff; color: #4338ca; transform: translateY(-1px); }
 
-    .cheer-banner { background: linear-gradient(90deg, #fdf2f8, #eef2ff); border: 1px solid #e9d5ff; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.84rem; color: #3b0764; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cheer-banner { background: rgba(253, 242, 248, 0.95); border: 1px solid #e9d5ff; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.84rem; color: #3b0764; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cheer-banner strong { color: #be185d; }
 
     /* Month Selector */
