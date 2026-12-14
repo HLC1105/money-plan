@@ -9,7 +9,6 @@
       --bg: #f4f6f9;
       --card: #ffffff;
       --primary: #2563eb;
-      --primary-dark: #1d4ed8;
       --primary-light: #eff6ff;
       --success: #10b981;
       --warning: #f59e0b;
@@ -20,13 +19,12 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; max-width: 900px; margin: 0 auto; line-height: 1.5; }
-
-    header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 20px; border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
+    header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 20px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
     header h1 { font-size: 1.35rem; margin-bottom: 4px; }
-    header p { font-size: 0.85rem; opacity: 0.92; }
-
+    header p { font-size: 0.85rem; opacity: 0.9; }
+    
     /* Month Selector */
-    .month-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; scrollbar-width: none; }
+    .month-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; scrollbar-width: none; }
     .month-bar::-webkit-scrollbar { display: none; }
     .month-btn { flex: 0 0 auto; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
     .month-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(37,99,235,0.3); }
@@ -100,7 +98,7 @@
     .add-form input[type="text"] { flex: 1 1 160px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
     .add-form input[type="number"] { flex: 0 1 115px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
     .add-btn { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
-    .add-btn:hover { background: var(--primary-dark); }
+    .add-btn:hover { background: #1d4ed8; }
     .add-btn-red { background: #dc2626; }
     .add-btn-red:hover { background: #b91c1c; }
     .add-btn-teal { background: #0d9488; }
@@ -202,7 +200,7 @@
   </div>
 </div>
 
-<!-- ==================== 區塊二：發薪日 SOP 檢核表 ==================== -->
+<!-- ==================== 區塊二（調整至收入與支出之間）：發薪日 SOP 檢核表 ==================== -->
 <div class="card card-sop">
   <div class="card-title">
     <span>✅ 每月 5 號發薪日零手續費轉帳 SOP</span>
@@ -211,7 +209,7 @@
   <div id="sop-list"></div>
 </div>
 
-<!-- ==================== 區塊三：本月支出明細 ==================== -->
+<!-- ==================== 區塊三：本月支出明細（自動扣款／轉帳／現金／突發額外支出） ==================== -->
 <div class="card card-exp">
   <div class="card-title">
     <div>
@@ -274,30 +272,31 @@
   </div>
 </div>
 
-<!-- ==================== 區塊五：親友還款專戶 ==================== -->
+<!-- ==================== 區塊五：親友還款專戶（接力清償進度追蹤） ==================== -->
 <div class="card card-friend">
   <div class="card-title">
     <div>
-      <span>🤝 親友還款專戶（總計 $59,449｜2027/10 一銀清零後接力啟動）</span>[span_1](start_span)[span_1](end_span)
+      <span>🤝 親友還款專戶（總計 $59,449｜2027/10 一銀清零後接力啟動）</span>
     </div>
-    <span class="badge badge-teal" id="friend-total-badge">已還 $0 / 剩餘 $59,449</span>[span_2](start_span)[span_2](end_span)
+    <span class="badge badge-teal" id="friend-total-badge">已還 $0 / 剩餘 $59,449</span>
   </div>
   <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">
-    2027 年 9 月第一銀行清零後，原每月 <strong>$4,170</strong> 額度自 10 月起依序接力還清（平日若有浮動兼職 30% 還債金或額外收入，也可隨時在下方登錄提前還款）：
+    2027 年 9 月第一銀行清零後，原每月 <strong>$4,170</strong> 額度自 10 月起依序接力還清（平日若有兼職 30% 還債金或額外收入，也可隨時在下方登錄提前還款）：
   </p>
 
   <div id="friend-bars"></div>
 
+  <!-- 登錄還親友款項表單 -->
   <div class="sub-panel" style="background:#f0fdfa; border-color:#99f6e4;">
     <div class="sub-panel-title" style="color:#0f766e;">
       <span>💸 登錄已轉帳／已還親友款項（即時更新剩餘欠款）</span>
     </div>
     <div class="add-form">
       <select id="friend-target">
-        <option value="friendA">第1順位：朋友 A（$8,500）</option>[span_3](start_span)[span_3](end_span)
-        <option value="friendB">第2順位：朋友 B（淨欠 $3,238）</option>[span_4](start_span)[span_4](end_span)
-        <option value="uncle">第3順位：舅舅（$32,613）</option>[span_5](start_span)[span_5](end_span)
-        <option value="sister">第4順位：妹妹（$15,098）</option>[span_6](start_span)[span_6](end_span)
+        <option value="friendA">第1順位：朋友 A（$8,500）</option>
+        <option value="friendB">第2順位：朋友 B（淨欠 $3,238）</option>
+        <option value="uncle">第3順位：舅舅（$32,613）</option>
+        <option value="sister">第4順位：妹妹（$15,098）</option>
       </select>
       <input type="text" id="friend-note" placeholder="日期與備註（例：2027/10/05 轉帳第1期）">
       <input type="number" id="friend-amt" placeholder="還款金額 (元)" min="1">
@@ -580,7 +579,7 @@ const budgetData = {
     ]
   },
   10: {
-    phase: "10月親友還款專戶正式啟動！（第1順位：朋友 A 第1期）",[span_7](start_span)[span_7](end_span)
+    phase: "10月親友還款專戶正式啟動！（第1順位：朋友 A 第1期）",
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
@@ -591,7 +590,7 @@ const budgetData = {
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
-      ["親友還款專戶（轉給第1順位：朋友 A 第1期）", 4170],[span_8](start_span)[span_8](end_span)
+      ["親友還款專戶（轉給第1順位：朋友 A 第1期）", 4170],
       ["安親班月費（網銀轉帳）", 10400],
       ["哥哥保險（玉山月繳網銀轉帳）", 2075]
     ],
@@ -926,7 +925,7 @@ function renderMonth() {
     };
   });
 
-  // ==================== 2. Render SOP Checklist ====================
+  // ==================== 2. Render SOP Checklist (Between Income & Expense) ====================
   const sopList = document.getElementById("sop-list");
   sopList.innerHTML = "";
   const savedChecks = JSON.parse(localStorage.getItem(`sop_2027_m${currentMonth}`) || "{}");
@@ -961,12 +960,14 @@ function renderMonth() {
 
   let expRows = "";
 
+  // Group A: Auto-Deduction
   expRows += `<tr class="sec-header"><td colspan="3">🔄 一、帳戶自動扣款（確認戶頭留足金額即可）</td></tr>`;
   d.autoDeduct.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`ded_${idx}`, "tag-ded", "自動扣款", name, fmt(amt));
   });
   expRows += `<tr class="sub-total"><td></td><td>自動扣款小計</td><td class="num">${fmt(totAuto)}</td></tr>`;
 
+  // Group B: Online Transfer / Payment + Pocket Savings
   expRows += `<tr class="sec-header sec-trf"><td colspan="3">📲 二、網銀轉帳／全國繳費網／口袋預存（含台新 $10 手續費）</td></tr>`;
   d.transfer.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`trf_${idx}`, "tag-trf", "轉帳繳費", name, fmt(amt));
@@ -975,12 +976,14 @@ function renderMonth() {
   expRows += makeExpRow("pre_ins", "tag-pre", "口袋預存", "弟弟半年保險預存（轉入連線－口袋帳戶）", fmt(d.pre.ins));
   expRows += `<tr class="sub-total"><td></td><td>轉帳繳費＋口袋預存小計</td><td class="num val-pre">${fmt(totTrf + totPre)}</td></tr>`;
 
+  // Group C: Cash Expenses
   expRows += `<tr class="sec-header sec-csh"><td colspan="3">💵 三、現金支出（發薪日一次領現放入現金袋／預算本）</td></tr>`;
   d.cash.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`csh_${idx}`, "tag-csh", "現金支出", name, fmt(amt));
   });
   expRows += `<tr class="sub-total"><td></td><td>常態現金支出小計</td><td class="num" style="color:#c2410c;">${fmt(totCashBase)}</td></tr>`;
 
+  // Group D: Sudden / Extra Expenses
   expRows += `<tr class="sec-header sec-ext"><td colspan="3">⚠️ 四、本月突發／額外支出（臨時新增開銷）</td></tr>`;
   if (extExpList.length === 0) {
     expRows += `<tr><td></td><td style="color:var(--muted); font-size:0.82rem;">本月尚無登錄額外支出（可於下方紅框隨時新增）</td><td class="num" style="color:var(--muted);">$0</td></tr>`;
@@ -992,6 +995,7 @@ function renderMonth() {
     expRows += `<tr class="sub-total"><td></td><td>突發／額外支出小計</td><td class="num" style="color:#b91c1c;">${fmt(extExpSum)}</td></tr>`;
   }
 
+  // Group E: Final Surplus
   expRows += `<tr class="sec-header" style="background:#d1fae5; color:#065f46; border-top-color:#6ee7b7;"><td colspan="3">🏦 五、扣除所有支出後的本月剩餘結餘</td></tr>`;
   expRows += makeExpRow("sur_transfer", "tag-sur", "剩餘結餘", "本月實際總結餘（轉入國泰世華／浮動分配）", (surplus > 0 ? "+" : "") + fmt(surplus));
 
