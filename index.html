@@ -3,60 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 追星應援＆財務預存儀表板</title>
+  <title>2027 財務與預存儀表板</title>
   <style>
     :root {
-      --bg: #f6f4fc;
-      --card: rgba(255, 255, 255, 0.94);
-      --primary: #5b4cf5;
-      --primary-dark: #4338ca;
-      --primary-light: #eef2ff;
-      --accent: #ec4899;
-      --accent-light: #fdf2f8;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
-      --text: #1e1b4b;
+      --text: #1e293b;
       --muted: #64748b;
-      --border: #e5e7eb;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 900px; margin: 0 auto; line-height: 1.5; }
 
-    /* 滿版淡雅娃娃造型背景（SJ 21週年 & miniteen 風格元素） */
-    body {
-      background-color: var(--bg);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg opacity='0.14'%3E%3C!-- 貓耳娃娃 (예냥이 YENYANGIE) --%3E%3Cg transform='translate(20,18)'%3E%3Cpolygon points='10,20 4,4 20,12' fill='%232563eb'/%3E%3Cpolygon points='38,20 44,4 28,12' fill='%232563eb'/%3E%3Ccircle cx='24' cy='26' r='17' fill='%2393c5fd'/%3E%3Ccircle cx='18' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Cpath d='M21,30 Q24,33 27,30' stroke='%231e1b4b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%233b82f6'/%3E%3C/g%3E%3C!-- 圓耳小熊娃娃 (달베니 DALVENY) --%3E%3Cg transform='translate(135,22)'%3E%3Ccircle cx='12' cy='11' r='7' fill='%23a78bfa'/%3E%3Ccircle cx='36' cy='11' r='7' fill='%23a78bfa'/%3E%3Ccircle cx='24' cy='26' r='17' fill='%23ddd6fe'/%3E%3Ccircle cx='18' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Cellipse cx='24' cy='30' rx='3' ry='2' fill='%23ec4899'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%238b5cf6'/%3E%3C/g%3E%3C!-- 尖耳狐狸娃娃 (폭덩이 FOXDUNGEE) --%3E%3Cg transform='translate(32,122)'%3E%3Cpolygon points='8,22 2,2 19,12' fill='%23f472b6'/%3E%3Cpolygon points='40,22 46,2 29,12' fill='%23f472b6'/%3E%3Ccircle cx='24' cy='26' r='17' fill='%23fbcfe8'/%3E%3Ccircle cx='18' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='25' r='2.2' fill='%231e1b4b'/%3E%3Cpath d='M21,30 Q24,33 27,30' stroke='%23be185d' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%23ec4899'/%3E%3C/g%3E%3C!-- 酷酷小精靈娃娃 (희첼 / 동해해 / 디팔이) --%3E%3Cg transform='translate(132,125)'%3E%3Ccircle cx='24' cy='26' r='17' fill='%23a5f3fc'/%3E%3Cpath d='M9,18 Q24,6 39,18' stroke='%230284c7' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='26' r='2.2' fill='%231e1b4b'/%3E%3Ccircle cx='30' cy='26' r='2.2' fill='%231e1b4b'/%3E%3Cpath d='M21,31 Q24,33 27,31' stroke='%230369a1' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Crect x='13' y='42' width='22' height='15' rx='7' fill='%2306b6d4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-      background-repeat: repeat;
-      background-attachment: fixed;
-      color: var(--text);
-      padding: 16px;
-      max-width: 900px;
-      margin: 0 auto;
-      line-height: 1.5;
-    }
-
-    /* Hero Header with Doll Lineup */
-    header { background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 55%, #db2777 100%); color: white; padding: 20px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(91, 76, 245, 0.22); }
-    header h1 { font-size: 1.35rem; margin-bottom: 4px; letter-spacing: 0.3px; }
-    header p { font-size: 0.85rem; opacity: 0.92; margin-bottom: 12px; }
-
-    .doll-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .doll-chip { background: rgba(255,255,255,0.18); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .doll-chip:hover, .doll-chip.active { background: #fff; color: #4338ca; transform: translateY(-1px); }
-
-    .cheer-banner { background: rgba(253, 242, 248, 0.95); border: 1px solid #e9d5ff; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.84rem; color: #3b0764; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .cheer-banner strong { color: #be185d; }
+    header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 20px; border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
+    header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    header p { font-size: 0.85rem; opacity: 0.92; }
 
     /* Month Selector */
     .month-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; scrollbar-width: none; }
     .month-bar::-webkit-scrollbar { display: none; }
     .month-btn { flex: 0 0 auto; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
-    .month-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 8px rgba(91,76,245,0.3); }
+    .month-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(37,99,235,0.3); }
 
     /* Summary Cards */
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
-    .stat-card { background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
+    .stat-card { background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
     .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     .stat-val { font-size: 1.2rem; font-weight: 700; }
     .val-inc { color: var(--primary); }
@@ -66,25 +44,15 @@
     .val-neg { color: var(--danger); }
 
     /* Cards & Sections */
-    .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(30,27,75,0.04); }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
     .card-inc { border-top: 4px solid var(--primary); }
     .card-sop { border-top: 4px solid #3b82f6; }
     .card-exp { border-top: 4px solid #475569; }
     .card-friend { border-top: 4px solid #0d9488; }
-    .card-dolls { border-top: 4px solid var(--accent); }
     .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
     .badge-done { background: #d1fae5; color: #065f46; }
     .badge-teal { background: #ccfbf1; color: #0f766e; }
-    .badge-pink { background: var(--accent-light); color: #be185d; }
-
-    /* Doll Roster Grid */
-    .roster-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 640px) { .roster-grid { grid-template-columns: repeat(2, 1fr); } }
-    .roster-group { background: #faf8ff; border: 1px solid #e9d5ff; border-radius: 12px; padding: 12px; }
-    .roster-group-title { font-size: 0.86rem; font-weight: 700; color: #5b21b6; margin-bottom: 8px; }
-    .doll-tag-box { display: flex; flex-wrap: wrap; gap: 6px; }
-    .doll-pill { background: #fff; border: 1px solid #ddd6fe; color: #312e81; padding: 4px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; }
 
     /* Checklist SOP */
     .sop-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
@@ -159,15 +127,9 @@
 <body>
 
 <header>
-  <h1>💙💎 2027 追星應援＆家庭預算儀表板</h1>
+  <h1>📊 2027 家庭預算與預存儀表板</h1>
   <p id="phase-desc">載入中...</p>
-  <div class="doll-strip" id="doll-strip"></div>
 </header>
-
-<div class="cheer-banner">
-  <span id="cheer-text"><strong>應援宣言：</strong>有計畫地存錢、不刷爆卡，1 月首爾＋2、3 月北高演唱會才能玩得最安心！</span>
-  <span class="badge badge-pink">追星動力模式</span>
-</div>
 
 <div class="month-bar" id="month-bar"></div>
 
@@ -316,9 +278,9 @@
 <div class="card card-friend">
   <div class="card-title">
     <div>
-      <span>🤝 親友還款專戶（總計 $59,449｜2027/10 一銀清零後接力啟動）</span>
+      <span>🤝 親友還款專戶（總計 $59,449｜2027/10 一銀清零後接力啟動）</span>[span_1](start_span)[span_1](end_span)
     </div>
-    <span class="badge badge-teal" id="friend-total-badge">已還 $0 / 剩餘 $59,449</span>
+    <span class="badge badge-teal" id="friend-total-badge">已還 $0 / 剩餘 $59,449</span>[span_2](start_span)[span_2](end_span)
   </div>
   <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">
     2027 年 9 月第一銀行清零後，原每月 <strong>$4,170</strong> 額度自 10 月起依序接力還清（平日若有浮動兼職 30% 還債金或額外收入，也可隨時在下方登錄提前還款）：
@@ -332,10 +294,10 @@
     </div>
     <div class="add-form">
       <select id="friend-target">
-        <option value="friendA">第1順位：朋友 A（$8,500）</option>
-        <option value="friendB">第2順位：朋友 B（淨欠 $3,238）</option>
-        <option value="uncle">第3順位：舅舅（$32,613）</option>
-        <option value="sister">第4順位：妹妹（$15,098）</option>
+        <option value="friendA">第1順位：朋友 A（$8,500）</option>[span_3](start_span)[span_3](end_span)
+        <option value="friendB">第2順位：朋友 B（淨欠 $3,238）</option>[span_4](start_span)[span_4](end_span)
+        <option value="uncle">第3順位：舅舅（$32,613）</option>[span_5](start_span)[span_5](end_span)
+        <option value="sister">第4順位：妹妹（$15,098）</option>[span_6](start_span)[span_6](end_span)
       </select>
       <input type="text" id="friend-note" placeholder="日期與備註（例：2027/10/05 轉帳第1期）">
       <input type="number" id="friend-amt" placeholder="還款金額 (元)" min="1">
@@ -345,47 +307,12 @@
   </div>
 </div>
 
-<!-- ==================== 區塊六：本命娃娃應援團名單 ==================== -->
-<div class="card card-dolls">
-  <div class="card-title">
-    <span>🧸 本命周邊娃娃應援團（2027 存錢＆追星動力名單）</span>
-    <span class="badge badge-pink">SJ 21週年 × miniteen</span>
-  </div>
-  <div class="roster-grid">
-    <div class="roster-group">
-      <div class="roster-group-title">💙 SJ 21週年 娃娃</div>
-      <div class="doll-tag-box">
-        <span class="doll-pill">YENYANGIE（예냥이）</span>
-        <span class="doll-pill">DALVENY（달베니）</span>
-        <span class="doll-pill">HEECHEL（희첼）</span>
-        <span class="doll-pill">DONGHAEHAE（동해해）</span>
-      </div>
-    </div>
-    <div class="roster-group">
-      <div class="roster-group-title">💎 miniteen 娃娃</div>
-      <div class="doll-tag-box">
-        <span class="doll-pill">FOXDUNGEE（폭덩이）</span>
-        <span class="doll-pill">THEpalee（디팔이）</span>
-      </div>
-    </div>
-  </div>
-</div>
-
 <footer>所有勾選狀態、浮動薪資、突發額外支出與親友還款紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
 
 <script>
-const dollRoster = [
-  { label: "YENYANGIE（예냥이）", cheer: "<strong>예냥이 應援：</strong>把每筆帳單排好，1/9～1/15 首爾行輕鬆出發不焦慮！" },
-  { label: "DALVENY（달베니）", cheer: "<strong>달베니 應援：</strong>2 月北部演唱會準時報到，現金預算守好就能開心應援！" },
-  { label: "HEECHEL（희첼）", cheer: "<strong>희첼 應援：</strong>3 月高雄演唱會衝一波，浮動兼職每多接一場就更靠近一步！" },
-  { label: "DONGHAEHAE（동해해）", cheer: "<strong>동해해 應援：</strong>連線口袋帳戶從 $0 開始蓄水，英文班與保費穩穩達標！" },
-  { label: "FOXDUNGEE（폭덩이）", cheer: "<strong>폭덩이 應援：</strong>一銀 9 月清零倒數中，10 月起接力還親友一步步解鎖自由！" },
-  { label: "THEpalee（디팔이）", cheer: "<strong>디팔이 應援：</strong>不刷爆卡、不硬撐，把 20% 追星加碼金留給最值得的本命！" }
-];
-
 const budgetData = {
   1: {
-    phase: "1月過渡期（1/9～1/15 首爾行｜自動扣款／轉帳／現金分流｜口袋帳戶起始 $0）",
+    phase: "1月過渡期（自動扣款／轉帳／現金分流｜口袋帳戶起始 $0）",
     inc: { self: 36232, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
@@ -417,7 +344,7 @@ const budgetData = {
     ]
   },
   2: {
-    phase: "2月常態起步（北部演唱會應援月｜扣款・轉帳・現金分流｜口袋帳戶從 $0 蓄水）",
+    phase: "2月常態起步（扣款・轉帳・現金分流｜口袋帳戶從 $0 蓄水）",
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
@@ -448,7 +375,7 @@ const budgetData = {
     ]
   },
   3: {
-    phase: "3月高雄演唱會應援＋蓄水衝刺（月底從口袋帳戶繳弟弟英文班 $8,200）",
+    phase: "3月蓄水衝刺（月底從口袋帳戶繳弟弟英文班 $8,200）",
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
@@ -653,7 +580,7 @@ const budgetData = {
     ]
   },
   10: {
-    phase: "10月親友還款專戶正式啟動！（第1順位：朋友 A 第1期）",
+    phase: "10月親友還款專戶正式啟動！（第1順位：朋友 A 第1期）",[span_7](start_span)[span_7](end_span)
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
@@ -664,7 +591,7 @@ const budgetData = {
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
-      ["親友還款專戶（轉給第1順位：朋友 A 第1期）", 4170],
+      ["親友還款專戶（轉給第1順位：朋友 A 第1期）", 4170],[span_8](start_span)[span_8](end_span)
       ["安親班月費（網銀轉帳）", 10400],
       ["哥哥保險（玉山月繳網銀轉帳）", 2075]
     ],
@@ -751,20 +678,6 @@ const friendTargets = [
 
 let currentMonth = 2;
 const fmt = n => (n < 0 ? "-$" + Math.abs(n).toLocaleString() : "$" + n.toLocaleString());
-
-function initDollStrip() {
-  const strip = document.getElementById("doll-strip");
-  dollRoster.forEach((d, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "doll-chip" + (idx === 0 ? " active" : "");
-    btn.textContent = d.label;
-    btn.onclick = () => {
-      document.querySelectorAll(".doll-chip").forEach((el, i) => el.classList.toggle("active", i === idx));
-      document.getElementById("cheer-text").innerHTML = d.cheer;
-    };
-    strip.appendChild(btn);
-  });
-}
 
 function initMonthBar() {
   const bar = document.getElementById("month-bar");
@@ -1134,7 +1047,6 @@ function resetChecklist() {
 }
 
 // Init
-initDollStrip();
 initMonthBar();
 renderMonth();
 renderFriendSection();
