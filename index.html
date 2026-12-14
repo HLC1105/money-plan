@@ -44,6 +44,7 @@
     /* Cards & Sections */
     .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
     .card-inc { border-top: 4px solid var(--primary); }
+    .card-sop { border-top: 4px solid #3b82f6; }
     .card-exp { border-top: 4px solid #475569; }
     .card-friend { border-top: 4px solid #0d9488; }
     .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -199,7 +200,16 @@
   </div>
 </div>
 
-<!-- ==================== 區塊二：本月支出明細（自動扣款／轉帳／現金／突發額外支出） ==================== -->
+<!-- ==================== 區塊二（調整至收入與支出之間）：發薪日 SOP 檢核表 ==================== -->
+<div class="card card-sop">
+  <div class="card-title">
+    <span>✅ 每月 5 號發薪日零手續費轉帳 SOP</span>
+    <button class="reset-btn" onclick="resetChecklist()">重置 SOP 打勾</button>
+  </div>
+  <div id="sop-list"></div>
+</div>
+
+<!-- ==================== 區塊三：本月支出明細（自動扣款／轉帳／現金／突發額外支出） ==================== -->
 <div class="card card-exp">
   <div class="card-title">
     <div>
@@ -238,15 +248,6 @@
       <button class="add-btn add-btn-red" onclick="addExtraExpense()">＋ 新增額外支出</button>
     </div>
   </div>
-</div>
-
-<!-- ==================== 區塊三：發薪日 SOP 檢核表 ==================== -->
-<div class="card">
-  <div class="card-title">
-    <span>✅ 每月 5 號發薪日零手續費轉帳 SOP</span>
-    <button class="reset-btn" onclick="resetChecklist()">重置 SOP 打勾</button>
-  </div>
-  <div id="sop-list"></div>
 </div>
 
 <!-- ==================== 區塊四：連線銀行口袋帳戶預存追蹤 ==================== -->
@@ -924,7 +925,25 @@ function renderMonth() {
     };
   });
 
-  // ==================== 2. Render Expense & Allocation Table ====================
+  // ==================== 2. Render SOP Checklist (Between Income & Expense) ====================
+  const sopList = document.getElementById("sop-list");
+  sopList.innerHTML = "";
+  const savedChecks = JSON.parse(localStorage.getItem(`sop_2027_m${currentMonth}`) || "{}");
+  d.sop.forEach((text, i) => {
+    const div = document.createElement("div");
+    div.className = "sop-item" + (savedChecks[i] ? " done" : "");
+    div.innerHTML = `<input type="checkbox" ${savedChecks[i] ? "checked" : ""}><div class="sop-text">${text}</div>`;
+    div.onclick = (e) => {
+      const cb = div.querySelector("input");
+      if (e.target !== cb) cb.checked = !cb.checked;
+      savedChecks[i] = cb.checked;
+      localStorage.setItem(`sop_2027_m${currentMonth}`, JSON.stringify(savedChecks));
+      div.classList.toggle("done", cb.checked);
+    };
+    sopList.appendChild(div);
+  });
+
+  // ==================== 3. Render Expense & Allocation Table ====================
   const expTbody = document.getElementById("exp-tbody");
   const expChecks = JSON.parse(localStorage.getItem(`exp_chk_2027_m${currentMonth}`) || "{}");
 
@@ -1000,24 +1019,6 @@ function renderMonth() {
       tr.classList.toggle("checked", cb.checked);
       updateExpBadge();
     };
-  });
-
-  // ==================== 3. Render SOP Checklist ====================
-  const sopList = document.getElementById("sop-list");
-  sopList.innerHTML = "";
-  const savedChecks = JSON.parse(localStorage.getItem(`sop_2027_m${currentMonth}`) || "{}");
-  d.sop.forEach((text, i) => {
-    const div = document.createElement("div");
-    div.className = "sop-item" + (savedChecks[i] ? " done" : "");
-    div.innerHTML = `<input type="checkbox" ${savedChecks[i] ? "checked" : ""}><div class="sop-text">${text}</div>`;
-    div.onclick = (e) => {
-      const cb = div.querySelector("input");
-      if (e.target !== cb) cb.checked = !cb.checked;
-      savedChecks[i] = cb.checked;
-      localStorage.setItem(`sop_2027_m${currentMonth}`, JSON.stringify(savedChecks));
-      div.classList.toggle("done", cb.checked);
-    };
-    sopList.appendChild(div);
   });
 
   // ==================== 4. Pool Balances (Starting from $0) ====================
