@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 財務與預存儀表板</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 900px; margin: 0 auto; line-height: 1.5; }
+    header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 20px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
+    header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    header p { font-size: 0.85rem; opacity: 0.9; }
+    
+    /* Month Selector */
+    .month-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; scrollbar-width: none; }
+    .month-bar::-webkit-scrollbar { display: none; }
+    .month-btn { flex: 0 0 auto; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+    .month-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(37,99,235,0.3); }
+
+    /* Summary Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card { background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 1.2rem; font-weight: 700; }
+    .val-inc { color: var(--primary); }
+    .val-exp { color: #334155; }
+    .val-pre { color: #8b5cf6; }
+    .val-pos { color: var(--success); }
+    .val-neg { color: var(--danger); }
+
+    /* Cards & Sections */
+    .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
+
+    /* Checklist SOP */
+    .sop-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .sop-item:last-child { border-bottom: none; }
+    .sop-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; }
+    .sop-item.done .sop-text { text-decoration: line-through; color: var(--muted); }
+    .sop-text strong { color: var(--primary); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.sub-total td { font-weight: 700; background: #f8fafc; }
+
+    /* Progress Bars */
+    .prog-row { margin-bottom: 12px; }
+    .prog-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; font-weight: 600; }
+    .prog-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--success); border-radius: 99px; transition: width 0.3s; }
+
+    /* Side Hustle Calc */
+    .hustle-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #f8fafc; padding: 12px; border-radius: 10px; }
+    .hustle-box input { width: 70px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; text-align: center; font-weight: 700; }
+    .hustle-split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
+    .split-item { background: var(--primary-light); padding: 10px 6px; border-radius: 10px; }
+    .split-item span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .split-item strong { font-size: 1rem; color: var(--primary); }
+
+    footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin: 20px 0; }
+    .reset-btn { background: none; border: 1px solid #cbd5e1; color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📊 2027 家庭預算與預存儀表板</h1>
+  <p id="phase-desc">載入中...</p>
+</header>
+
+<div class="month-bar" id="month-bar"></div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">本月固定總收入</div>
+    <div class="stat-val val-inc" id="stat-inc">$0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">固定支出＋現金本</div>
+    <div class="stat-val val-exp" id="stat-exp">$0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">口袋週期預存</div>
+    <div class="stat-val val-pre" id="stat-pre">$0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">本月純現金結餘</div>
+    <div class="stat-val" id="stat-surplus">$0</div>
+  </div>
+</div>
+
+<!-- 發薪日 SOP 檢核表 -->
+<div class="card">
+  <div class="card-title">
+    <span>✅ 發薪日零手續費轉帳 SOP</span>
+    <button class="reset-btn" onclick="resetChecklist()">重置本月打勾</button>
+  </div>
+  <div id="sop-list"></div>
+</div>
+
+<!-- 收支明細表 -->
+<div class="card">
+  <div class="card-title">
+    <span>📑 本月資金分配明細</span>
+    <span class="badge" id="month-badge">1月</span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>類別／項目</th><th class="num">金額 (TWD)</th></tr>
+    </thead>
+    <tbody id="detail-tbody"></tbody>
+  </table>
+</div>
+
+<!-- 週期預存池累計追蹤 -->
+<div class="card">
+  <div class="card-title">
+    <span>🏦 連線銀行「口袋帳戶」週期預存驗證</span>
+    <span class="badge">截至本月累計</span>
+  </div>
+  <div class="prog-row">
+    <div class="prog-header">
+      <span>弟弟英文班（3/6/9/12月底各繳 $8,200）</span>
+      <span id="eng-pool-text">$0</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="eng-pool-bar" style="width:0%"></div></div>
+  </div>
+  <div class="prog-row" style="margin-bottom:0">
+    <div class="prog-header">
+      <span>弟弟半年保險（5/28、11/28各繳 $12,969）</span>
+      <span id="ins-pool-text">$0</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="ins-pool-bar" style="width:0%; background:#8b5cf6;"></div></div>
+  </div>
+</div>
+
+<!-- 兼職外快計算機 -->
+<div class="card">
+  <div class="card-title">
+    <span>⚡ 兼職外快計算機（每場 $1,078）</span>
+    <span class="badge">獨立外掛不混入主預算</span>
+  </div>
+  <div class="hustle-box">
+    <label for="hustle-count">本月接案場次：</label>
+    <input type="number" id="hustle-count" min="0" max="50" value="0" onchange="updateHustle()" onkeyup="updateHustle()">
+    <span>場 ＝ 總計 <strong id="hustle-total" style="color:var(--primary); font-size:1.1rem;">$0</strong></span>
+  </div>
+  <div class="hustle-split">
+    <div class="split-item"><span>50% 緊急預備金</span><strong id="hustle-50">$0</strong></div>
+    <div class="split-item"><span>30% 提前還債金</span><strong id="hustle-30">$0</strong></div>
+    <div class="split-item"><span>20% 追星加碼金</span><strong id="hustle-20">$0</strong></div>
+  </div>
+</div>
+
+<footer>勾選與場次紀錄僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
+
+<script>
+const budgetData = {
+  1: {
+    phase: "1月過渡期（舊薪資＋首爾行＋延後繳安親班）",
+    inc: { self: 36232, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（含舊分期尾款）", 8750], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（過渡期最低）", 1800],
+      ["安親班月費（含寒假）", 11950], ["安親班教材費（上學期）", 4000],
+      ["哥哥保險（玉山月繳）", 2075], ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（簽帳卡扣款）", 1600]
+    ],
+    extraJan: 21169, // 1月初先繳弟弟保費12,969 + 弟弟英文8,200
+    pre: { eng: 0, ins: 0 },
+    cash: { liv: 6000, idol: 0 },
+    sop: [
+      "1/6 前從上海銀行轉 $1,700 進中信活存（供 1/7 YT+Netflix、1/12 Google One 簽帳卡扣款）",
+      "上海銀行領出 $6,000 現金作為 1 月壓縮生活費",
+      "將剩餘薪水轉入連線銀行，確認信貸 $12,254 扣款與轉繳三張信用卡（$12,230）",
+      "1/26 領到普發現金（$30,000）與年終後，結清延後繳納的安親班（$15,950）與 1 月帳單缺口"
+    ]
+  },
+  2: {
+    phase: "2月常態起步（薪轉回中信＋調薪實領 $41,454）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（1～3月最低）", 1800],
+      ["安親班月費", 11030], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 4000, ins: 4000 },
+    cash: { liv: 7000, idol: 1000 },
+    sop: [
+      "中信薪轉入帳 $41,454：先繳中信卡 $4,150，活存留 $1,700 給簽帳卡扣雲端訂閱",
+      "7-11 ATM 領現 $8,000（生活費 $7,000 ＋ 追星 $1,000）",
+      "中信剩餘 $27,604 單筆免手續費轉入連線銀行（加上配偶家用 $15,000 ＝ $42,604）",
+      "連線銀行轉入「口袋帳戶」週期預存 $8,000（英文 $4,000 ＋ 保險 $4,000）",
+      "連線銀行轉出純結餘 $965 至國泰世華緊急預備金，並繳清台新、一銀與生活帳單（主帳戶留 $12,254 扣信貸）"
+    ]
+  },
+  3: {
+    phase: "3月蓄水衝刺（月底繳弟弟英文班 $8,200）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（1～3月最低）", 1800],
+      ["安親班月費", 10400], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 5000, ins: 4000 },
+    cash: { liv: 7000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 繳卡費 ＋ $1,700 簽帳卡訂閱，領現 $8,000，其餘 $27,604 轉連線銀行",
+      "連線銀行轉入「口袋帳戶」週期預存 $9,000（英文 $5,000 ＋ 保險 $4,000）",
+      "月底從口袋帳戶領出 $8,200 準時繳清弟弟英文班（英文池存滿 $9,000 $\rightarrow$ 剩 $800）",
+      "純結餘 $595 轉入國泰世華緊急預備金"
+    ]
+  },
+  4: {
+    phase: "4月稅費＋一銀加碼清零啟動（繳牌照稅 $7,120）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（加碼全力清零）", 4170],
+      ["安親班月費", 10400], ["汽車牌照稅（4月直列）", 7120],
+      ["哥哥保險（玉山月繳）", 2075], ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 1000, ins: 2000 },
+    cash: { liv: 4000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 繳卡費 ＋ $1,700 簽帳卡訂閱，領現縮減為 $5,000（生活 $4,000 ＋ 追星 $1,000）",
+      "其餘 $30,604 轉入連線銀行，一銀本月起調高還款至 $4,170 加速清零",
+      "連線銀行免手續費繳納汽車牌照稅 $7,120",
+      "轉入「口袋帳戶」週期預存 $3,000（英文 $1,000 ＋ 保險 $2,000），純結餘 $105 轉國泰世華"
+    ]
+  },
+  5: {
+    phase: "5月半年保費繳納月（5/28 繳弟弟保費 $12,969）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（全力清零）", 4170],
+      ["安親班月費", 10400], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 3000, ins: 3000 },
+    cash: { liv: 7000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 繳卡費 ＋ $1,700 簽帳卡訂閱，領現 $8,000，其餘 $27,604 轉連線銀行",
+      "連線銀行轉入「口袋帳戶」週期預存 $6,000（英文 $3,000 ＋ 保險 $3,000）",
+      "5/28 前從口袋帳戶扣款繳清弟弟半年保費 $12,969（保險池存滿 $13,000 $\rightarrow$ 剩 $31）",
+      "純結餘 $1,225 轉入國泰世華緊急預備金"
+    ]
+  },
+  6: {
+    phase: "6月雙重繳費月（英文班 $8,200 ＋ 教材費 $4,000）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（全力清零）", 4170],
+      ["安親班月費", 10400], ["安親班教材費（6月直列）", 4000],
+      ["哥哥保險（玉山月繳）", 2075], ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 4000, ins: 0 },
+    cash: { liv: 6000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 繳卡費 ＋ $1,700 簽帳卡訂閱，領現 $7,000（生活 $6,000 ＋ 追星 $1,000）",
+      "其餘 $28,604 轉入連線銀行，直接繳納下學期安親班教材費 $4,000",
+      "連線銀行轉入「口袋帳戶」英文預存 $4,000，月底扣款繳英文班 $8,200（存滿 $8,800 $\rightarrow$ 剩 $600）",
+      "純結餘 $225 轉入國泰世華緊急預備金"
+    ]
+  },
+  7: {
+    phase: "7月暑假＋燃料稅最高峰（預存暫停1個月）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（全力清零）", 4170],
+      ["安親班月費（暑假全天）", 15000], ["汽機車燃料稅（7月直列）", 5700],
+      ["哥哥保險（玉山月繳）", 2075], ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 0, ins: 0 },
+    cash: { liv: 4000, idol: 0 },
+    sop: [
+      "中信留 $4,150 繳卡費 ＋ $1,700 簽帳卡訂閱，領現縮減為 $4,000（本月追星暫停）",
+      "其餘 $31,604 轉入連線銀行，繳納暑假安親班 $15,000 與汽機車燃料稅 $5,700",
+      "本月週期預存暫停提撥（$0），依然守住純結餘 $925 轉入國泰世華"
+    ]
+  },
+  8: {
+    phase: "8月暑假安親班月（預存恢復蓄水）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（全力清零）", 4170],
+      ["安親班月費（暑假全天）", 15000], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 3000, ins: 2000 },
+    cash: { liv: 5000, idol: 0 },
+    sop: [
+      "中信留 $4,150 繳卡費 ＋ $1,700 簽帳卡訂閱，領現 $5,000，其餘 $30,604 轉連線銀行",
+      "連線銀行轉入「口袋帳戶」週期預存 $5,000（英文 $3,000 ＋ 保險 $2,000）",
+      "純結餘 $625 轉入國泰世華緊急預備金"
+    ]
+  },
+  9: {
+    phase: "9月開學回穩＋一銀清零達陣！（月底繳英文 $8,200）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["信用卡－一銀（最後清零月！）", 4170],
+      ["安親班月費", 10400], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 5000, ins: 3000 },
+    cash: { liv: 6000, idol: 1000 },
+    sop: [
+      "🎉 里程碑：繳完本月第一銀行 $4,170 後，第一銀行正式清零！",
+      "中信留 $4,150 ＋ $1,700 簽帳卡訂閱，領現 $7,000，其餘 $28,604 轉連線銀行",
+      "轉入「口袋帳戶」週期預存 $8,000（英文 $5,000 ＋ 保險 $3,000），月底繳英文 $8,200（剩 $400）",
+      "純結餘 $225 轉入國泰世華緊急預備金"
+    ]
+  },
+  10: {
+    phase: "10月親友還款接力啟動（釋放 $4,170 還親友）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["親友還款專戶（原一銀額度）", 4170],
+      ["安親班月費", 10400], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 3000, ins: 4000 },
+    cash: { liv: 7000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 ＋ $1,700 簽帳卡訂閱，領現 $8,000，其餘 $27,604 轉連線銀行",
+      "原一銀 $4,170 改轉入「親友還款第 1 順位（友人A $8,500）」第 1 期",
+      "轉入「口袋帳戶」週期預存 $7,000（英文 $3,000 ＋ 保險 $4,000），純結餘 $225 轉國泰世華"
+    ]
+  },
+  11: {
+    phase: "11月下半年保費繳納月（11/28 繳弟弟保費 $12,969）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["親友還款專戶（原一銀額度）", 4170],
+      ["安親班月費", 10400], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 3000, ins: 4000 },
+    cash: { liv: 7000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 ＋ $1,700 簽帳卡訂閱，領現 $8,000，其餘 $27,604 轉連線銀行",
+      "親友還款 $4,170 結清第 1 順位（友人A），轉入「口袋帳戶」預存 $7,000（英文 $3,000 ＋ 保險 $4,000）",
+      "11/28 前從口袋帳戶繳清弟弟半年保費 $12,969（保險池存滿 $13,031 $\rightarrow$ 剩 $62）",
+      "純結餘 $225 轉入國泰世華緊急預備金"
+    ]
+  },
+  12: {
+    phase: "12月年度完美收官（月底繳英文 $8,200＋結餘大豐收）",
+    inc: { self: 41454, spouse: 15000 },
+    fixed: [
+      ["信用貸款一", 9538], ["信用貸款二", 2716],
+      ["信用卡－中信（18期分期）", 4150], ["信用卡－台新（18期分期）", 1680], ["親友還款專戶（原一銀額度）", 4170],
+      ["安親班月費", 10400], ["哥哥保險（玉山月繳）", 2075],
+      ["小孩電話費（兩人）", 1700], ["小孩固定回診拿藥", 1200],
+      ["家裡電費", 2000], ["雲端訂閱（中信簽帳卡）", 1600]
+    ],
+    pre: { eng: 2000, ins: 2000 },
+    cash: { liv: 7000, idol: 1000 },
+    sop: [
+      "中信留 $4,150 ＋ $1,700 簽帳卡訂閱，領現 $8,000，其餘 $27,604 轉連線銀行",
+      "親友還款 $4,170 一次結清第 2 順位（友人B $3,238），剩餘轉入第 3 順位",
+      "轉入「口袋帳戶」預存 $4,000（英文 $2,000 ＋ 保險 $2,000），月底繳英文 $8,200（存滿 $8,400 $\rightarrow$ 剩 $200）",
+      "純結餘 $3,225 轉入國泰世華（全年 2～12 月累計純結餘達 $11,965！）"
+    ]
+  }
+};
+
+let currentMonth = 2; // 預設顯示 2 月常態起步，可自由切換 1~12 月
+const fmt = n => (n < 0 ? "-$" + Math.abs(n).toLocaleString() : "$" + n.toLocaleString());
+
+function initMonthBar() {
+  const bar = document.getElementById("month-bar");
+  for (let m = 1; m <= 12; m++) {
+    const btn = document.createElement("button");
+    btn.className = "month-btn" + (m === currentMonth ? " active" : "");
+    btn.textContent = m + "月";
+    btn.onclick = () => selectMonth(m);
+    bar.appendChild(btn);
+  }
+}
+
+function selectMonth(m) {
+  currentMonth = m;
+  document.querySelectorAll(".month-btn").forEach((b, idx) => {
+    b.classList.toggle("active", idx + 1 === m);
+  });
+  renderMonth();
+}
+
+function renderMonth() {
+  const d = budgetData[currentMonth];
+  document.getElementById("phase-desc").textContent = d.phase;
+  document.getElementById("month-badge").textContent = `2027 年 ${currentMonth} 月`;
+
+  const totInc = d.inc.self + d.inc.spouse;
+  const totFixed = d.fixed.reduce((acc, item) => acc + item[1], 0);
+  const totCash = d.cash.liv + d.cash.idol;
+  const totPre = d.pre.eng + d.pre.ins;
+  const extra = d.extraJan || 0;
+  const surplus = totInc - totFixed - extra - totPre - totCash;
+
+  document.getElementById("stat-inc").textContent = fmt(totInc);
+  document.getElementById("stat-exp").textContent = fmt(totFixed + totCash + extra);
+  document.getElementById("stat-pre").textContent = fmt(totPre);
+  
+  const surEl = document.getElementById("stat-surplus");
+  surEl.textContent = (surplus > 0 ? "+" : "") + fmt(surplus);
+  surEl.className = "stat-val " + (surplus >= 0 ? "val-pos" : "val-neg");
+
+  // Render SOP Checklist
+  const sopList = document.getElementById("sop-list");
+  sopList.innerHTML = "";
+  const savedChecks = JSON.parse(localStorage.getItem(`sop_2027_m${currentMonth}`) || "{}");
+  d.sop.forEach((text, i) => {
+    const div = document.createElement("div");
+    div.className = "sop-item" + (savedChecks[i] ? " done" : "");
+    div.innerHTML = `<input type="checkbox" ${savedChecks[i] ? "checked" : ""}><div class="sop-text">${text}</div>`;
+    div.onclick = (e) => {
+      const cb = div.querySelector("input");
+      if (e.target !== cb) cb.checked = !cb.checked;
+      savedChecks[i] = cb.checked;
+      localStorage.setItem(`sop_2027_m${currentMonth}`, JSON.stringify(savedChecks));
+      div.classList.toggle("done", cb.checked);
+    };
+    sopList.appendChild(div);
+  });
+
+  // Render Detail Table
+  const tbody = document.getElementById("detail-tbody");
+  let rows = `
+    <tr><td><strong>【收入】</strong> 本人薪資實領</td><td class="num">${fmt(d.inc.self)}</td></tr>
+    <tr><td><strong>【收入】</strong> 配偶固定家用</td><td class="num">${fmt(d.inc.spouse)}</td></tr>
+    <tr class="sub-total"><td>固定總收入小計</td><td class="num val-inc">${fmt(totInc)}</td></tr>
+  `;
+  d.fixed.forEach(([name, amt]) => {
+    rows += `<tr><td>【固定】 ${name}</td><td class="num">${fmt(amt)}</td></tr>`;
+  });
+  if (extra > 0) {
+    rows += `<tr><td>【1月過渡】 先繳弟弟保費($12,969)＋英文班($8,200)</td><td class="num">${fmt(extra)}</td></tr>`;
+  }
+  rows += `<tr class="sub-total"><td>固定支出小計</td><td class="num">${fmt(totFixed + extra)}</td></tr>`;
+  rows += `
+    <tr><td>【預存】 弟弟英文班預存</td><td class="num">${fmt(d.pre.eng)}</td></tr>
+    <tr><td>【預存】 弟弟半年保險預存</td><td class="num">${fmt(d.pre.ins)}</td></tr>
+    <tr class="sub-total"><td>口袋週期預存小計</td><td class="num val-pre">${fmt(totPre)}</td></tr>
+    <tr><td>【現金】 生活餐費＋日用雜支</td><td class="num">${fmt(d.cash.liv)}</td></tr>
+    <tr><td>【現金】 追星快樂基金</td><td class="num">${fmt(d.cash.idol)}</td></tr>
+    <tr class="sub-total"><td>現金預算本小計</td><td class="num">${fmt(totCash)}</td></tr>
+    <tr class="sub-total"><td>當月純現金結餘（轉國泰世華）</td><td class="num ${surplus >= 0 ? 'val-pos' : 'val-neg'}">${(surplus > 0 ? "+" : "") + fmt(surplus)}</td></tr>
+  `;
+  tbody.innerHTML = rows;
+
+  // Calculate Pool Balances up to currentMonth
+  let bEng = 0, bIns = 0;
+  for (let m = 2; m <= currentMonth; m++) {
+    bEng += budgetData[m].pre.eng;
+    bIns += budgetData[m].pre.ins;
+    if ([3, 6, 9, 12].includes(m)) bEng -= 8200;
+    if ([5, 11].includes(m)) bIns -= 12969;
+  }
+  document.getElementById("eng-pool-text").textContent = currentMonth === 1 ? "1月已直接繳清，2月起蓄水" : `繳費後池內餘額：${fmt(bEng)}`;
+  document.getElementById("eng-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bEng / 8200) * 100)) + "%";
+  document.getElementById("ins-pool-text").textContent = currentMonth === 1 ? "1月已直接繳清，2月起蓄水" : `繳費後池內餘額：${fmt(bIns)}`;
+  document.getElementById("ins-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bIns / 12969) * 100)) + "%";
+}
+
+function resetChecklist() {
+  localStorage.removeItem(`sop_2027_m${currentMonth}`);
+  renderMonth();
+}
+
+function updateHustle() {
+  const count = Math.max(0, parseInt(document.getElementById("hustle-count").value) || 0);
+  localStorage.setItem("hustle_count_2027", count);
+  const total = count * 1078;
+  document.getElementById("hustle-total").textContent = fmt(total);
+  document.getElementById("hustle-50").textContent = fmt(Math.round(total * 0.5));
+  document.getElementById("hustle-30").textContent = fmt(Math.round(total * 0.3));
+  document.getElementById("hustle-20").textContent = fmt(total - Math.round(total * 0.5) - Math.round(total * 0.3));
+}
+
+// Init
+initMonthBar();
+const savedHustle = localStorage.getItem("hustle_count_2027");
+if (savedHustle) document.getElementById("hustle-count").value = savedHustle;
+updateHustle();
+renderMonth();
+</script>
+</body>
+</html>
