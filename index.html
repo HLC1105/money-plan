@@ -51,6 +51,7 @@
     .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
     .badge-done { background: #d1fae5; color: #065f46; }
     .badge-teal { background: #ccfbf1; color: #0f766e; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
 
     /* Checklist SOP */
     .sop-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
@@ -101,6 +102,8 @@
     .add-btn:hover { background: #1d4ed8; }
     .add-btn-red { background: #dc2626; }
     .add-btn-red:hover { background: #b91c1c; }
+    .add-btn-amber { background: #d97706; }
+    .add-btn-amber:hover { background: #b45309; }
     .add-btn-teal { background: #0d9488; }
     .add-btn-teal:hover { background: #0f766e; }
     .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 6px; text-decoration: none !important; }
@@ -248,6 +251,27 @@
       <button class="add-btn add-btn-red" onclick="addExtraExpense()">＋ 新增額外支出</button>
     </div>
   </div>
+
+  <!-- 突發／額外刷卡記錄區（獨立記錄每筆突然刷卡，方便對帳） -->
+  <div class="sub-panel" style="background:#fffbeb; border-color:#fde68a;">
+    <div class="sub-panel-title" style="color:#92400e;">
+      <span>💳 突發／額外刷卡記錄（隨時記下臨時刷卡明細）</span>
+      <span class="badge badge-amber">本月刷卡合計：<strong id="card-log-subtotal">$0</strong></span>
+    </div>
+    <div class="sub-panel-hint">有突然刷卡時隨時記下來，方便下個月對帳單或安排全額繳清（不自動扣減固定預算表，可點選勾選已處理）：</div>
+    <div class="add-form">
+      <select id="new-card-name">
+        <option value="中信卡">中信卡</option>
+        <option value="台新卡">台新卡</option>
+        <option value="一銀卡">一銀卡</option>
+        <option value="其他卡片">其他卡片</option>
+      </select>
+      <input type="text" id="new-card-note" placeholder="日期與刷卡項目（例：12/15 藥局刷卡）">
+      <input type="number" id="new-card-amt" placeholder="刷卡金額 (元)" min="1">
+      <button class="add-btn add-btn-amber" onclick="addCardSwipe()">＋ 新增刷卡</button>
+    </div>
+    <div class="log-list" id="card-log-list"></div>
+  </div>
 </div>
 
 <!-- ==================== 區塊四：連線銀行口袋帳戶預存追蹤 ==================== -->
@@ -306,7 +330,7 @@
   </div>
 </div>
 
-<footer>所有勾選狀態、浮動薪資、突發額外支出與親友還款紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
+<footer>所有勾選狀態、浮動薪資、突發額外支出、突發刷卡與親友還款紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
 
 <script>
 const budgetData = {
@@ -667,11 +691,11 @@ const budgetData = {
   }
 };
 
-// 親友還款專戶基本資料（總計 $59,449）
+// 親友還款專戶基本資料（總計 $59,449）[span_1](start_span)[span_1](end_span)
 const friendTargets = [
-  { id: "friendA", name: "第 1 順位：朋友 A", total: 8500, detail: "不急著要｜預計 2027/10～11 月（2 個月）結清", color: "#0d9488" },
-  { id: "friendB", name: "第 2 順位：朋友 B", total: 3238, detail: "原欠機票 $4,200 ＋ 門票 $3,600 － 代刷門票 $4,562 ＝ 淨欠 $3,238｜預計 2027/12 一次結清", color: "#0284c7" },
-  { id: "uncle",   name: "第 3 順位：舅舅",   total: 32613, detail: "借款 $27,000 ＋ 包裹 $2,113 ＋ 香煙 $1,700 ＋ 門票 $1,800｜預計 2028/01～08 月接力清償", color: "#d97706" },
+  { id: "friendA", name: "第 1 順位：朋友 A", total: 8500, detail: "不急著要｜預計 2027/10～11 月（2 個月）結清", color: "#0d9488" },[span_2](start_span)[span_2](end_span)
+  { id: "friendB", name: "第 2 順位：朋友 B", total: 3238, detail: "原欠機票 $4,200 ＋ 門票 $3,600 － 代刷門票 $4,562 ＝ 淨欠 $3,238｜預計 2027/12 一次結清", color: "#0284c7" },[span_3](start_span)[span_3](end_span)
+  { id: "uncle",   name: "第 3 順位：舅舅",   total: 32613, detail: "借款 $27,000 ＋ 包裹 $2,113 ＋ 香煙 $1,700 ＋ 門票 $1,800｜預計 2028/01～08 月接力清償", color: "#d97706" },[span_4](start_span)[span_4](end_span)
   { id: "sister",  name: "第 4 順位：妹妹",   total: 15098, detail: "不急著還｜預計 2028/09～12 月最後一棒接力清償", color: "#7c3aed" }
 ];
 
@@ -757,6 +781,61 @@ function deleteExtraExpense(id, event) {
   const list = getExtraExpenses().filter(item => item.id !== id);
   localStorage.setItem(`ext_exp_2027_m${currentMonth}`, JSON.stringify(list));
   renderMonth();
+}
+
+// ==================== 突發／額外刷卡記錄邏輯 ====================
+function getCardSwipes() {
+  return JSON.parse(localStorage.getItem(`card_swipes_2027_m${currentMonth}`) || "[]");
+}
+
+function addCardSwipe() {
+  const cardEl = document.getElementById("new-card-name");
+  const noteEl = document.getElementById("new-card-note");
+  const amtEl = document.getElementById("new-card-amt");
+  const card = cardEl.value;
+  const note = noteEl.value.trim();
+  const amt = parseInt(amtEl.value);
+  if (!note || isNaN(amt) || amt <= 0) {
+    alert("請輸入刷卡項目說明與大於 0 的金額！");
+    return;
+  }
+  const list = getCardSwipes();
+  list.push({ id: Date.now(), card, note, amt, done: false });
+  localStorage.setItem(`card_swipes_2027_m${currentMonth}`, JSON.stringify(list));
+  noteEl.value = "";
+  amtEl.value = "";
+  renderCardSwipes();
+}
+
+function toggleCardSwipeDone(id) {
+  const list = getCardSwipes().map(item => item.id === id ? { ...item, done: !item.done } : item);
+  localStorage.setItem(`card_swipes_2027_m${currentMonth}`, JSON.stringify(list));
+  renderCardSwipes();
+}
+
+function deleteCardSwipe(id, event) {
+  event.stopPropagation();
+  const list = getCardSwipes().filter(item => item.id !== id);
+  localStorage.setItem(`card_swipes_2027_m${currentMonth}`, JSON.stringify(list));
+  renderCardSwipes();
+}
+
+function renderCardSwipes() {
+  const list = getCardSwipes();
+  const sum = list.reduce((acc, item) => acc + item.amt, 0);
+  document.getElementById("card-log-subtotal").textContent = fmt(sum);
+
+  const logEl = document.getElementById("card-log-list");
+  if (list.length === 0) {
+    logEl.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; padding:6px 0;">本月尚無突發刷卡記錄</div>`;
+  } else {
+    logEl.innerHTML = list.slice().reverse().map(item => `
+      <div class="log-item" style="cursor:pointer; ${item.done ? 'opacity:0.55; text-decoration:line-through;' : ''}" onclick="toggleCardSwipeDone(${item.id})">
+        <span><input type="checkbox" ${item.done ? 'checked' : ''} style="margin-right:6px; accent-color:#d97706;" onclick="event.stopPropagation(); toggleCardSwipeDone(${item.id});"><strong>【${item.card}】</strong> ${item.note}</span>
+        <span><strong style="color:#92400e;">${fmt(item.amt)}</strong> <button class="del-btn" onclick="deleteCardSwipe(${item.id}, event)">刪除</button></span>
+      </div>
+    `).join("");
+  }
 }
 
 // ==================== 親友還款專戶邏輯 ====================
@@ -1033,6 +1112,8 @@ function renderMonth() {
   document.getElementById("eng-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bEng / 8200) * 100)) + "%";
   document.getElementById("ins-pool-text").textContent = currentMonth === 1 ? "目前起始 $0（2月起蓄水）" : `口袋內保險池餘額：${fmt(bIns)}`;
   document.getElementById("ins-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bIns / 12969) * 100)) + "%";
+
+  renderCardSwipes();
 }
 
 function resetIncChecks() {
