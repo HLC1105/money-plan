@@ -66,6 +66,7 @@
     tr.sec-header td { background: #eef2ff; color: #1e3a8a; font-weight: 700; font-size: 0.84rem; padding: 8px 10px; border-top: 2px solid #c7d2fe; }
     tr.sec-header.sec-trf td { background: #f3e8ff; color: #581c87; border-top-color: #d8b4fe; }
     tr.sec-header.sec-csh td { background: #fff7ed; color: #9a3412; border-top-color: #fed7aa; }
+    tr.sec-header.sec-ext td { background: #fef2f2; color: #991b1b; border-top-color: #fecaca; }
     tr.check-row { cursor: pointer; transition: background 0.15s; }
     tr.check-row:hover { background: #f8fafc; }
     tr.check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; vertical-align: middle; }
@@ -78,6 +79,7 @@
     .tag-trf { background: #f3e8ff; color: #6b21a8; }
     .tag-pre { background: #ede9fe; color: #5b21b6; }
     .tag-csh { background: #ffedd5; color: #c2410c; }
+    .tag-ext { background: #fee2e2; color: #b91c1c; }
     .tag-sur { background: #d1fae5; color: #047857; }
 
     /* Embedded Panels */
@@ -96,6 +98,8 @@
     .add-form input[type="number"] { flex: 0 1 115px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
     .add-btn { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .add-btn:hover { background: #1d4ed8; }
+    .add-btn-red { background: #dc2626; }
+    .add-btn-red:hover { background: #b91c1c; }
     .add-btn-teal { background: #0d9488; }
     .add-btn-teal:hover { background: #0f766e; }
     .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 6px; text-decoration: none !important; }
@@ -133,7 +137,7 @@
     <div class="stat-val val-inc" id="stat-inc">$0</div>
   </div>
   <div class="stat-card">
-    <div class="stat-label">扣款＋轉帳（含台新手續費）</div>
+    <div class="stat-label">帳戶扣款＋轉帳（含預存）</div>
     <div class="stat-val val-exp" id="stat-bank-out">$0</div>
   </div>
   <div class="stat-card">
@@ -176,7 +180,7 @@
       <span>⚡ 浮動薪資／兼職／額外收入登錄（依實際時數金額輸入）</span>
       <span style="font-size:0.78rem; color:var(--primary);">本月浮動合計：<strong id="flt-subtotal">$0</strong></span>
     </div>
-    <div class="sub-panel-hint">每次排班時數不同，可直接輸入日期與實領金額（例：<code>12/12 11:30-00:00</code> / <code>2585</code>），系統自動併入上方收入並試算 5:3:2 分配（其中 30% 可直接轉入下方「親友還款專戶」加速清償）：</div>
+    <div class="sub-panel-hint">每次排班時數不同，可直接輸入日期與實領金額（例：<code>12/12 11:30-00:00</code> / <code>2585</code>），系統自動併入上方收入並試算 5:3:2 分配：</div>
     <div class="add-form">
       <select id="new-inc-type">
         <option value="浮動兼職">浮動兼職</option>
@@ -195,11 +199,11 @@
   </div>
 </div>
 
-<!-- ==================== 區塊二：本月支出明細（自動扣款／轉帳／現金徹底分開） ==================== -->
+<!-- ==================== 區塊二：本月支出明細（自動扣款／轉帳／現金／突發額外支出） ==================== -->
 <div class="card card-exp">
   <div class="card-title">
     <div>
-      <span>📑 本月支出明細（自動扣款・轉帳繳費・現金支出分流）</span>
+      <span>📑 本月支出明細（扣款・轉帳・現金・突發額外支出）</span>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <span class="badge badge-done" id="exp-progress">已核對 0 / 0 項</span>
@@ -210,12 +214,30 @@
     <thead>
       <tr>
         <th class="chk-col">完成</th>
-        <th>扣款／轉帳／現金項目說明</th>
+        <th>扣款／轉帳／現金／額外支出說明</th>
         <th class="num">金額 (TWD)</th>
       </tr>
     </thead>
     <tbody id="exp-tbody"></tbody>
   </table>
+
+  <!-- 突發／額外支出登錄區 -->
+  <div class="sub-panel" style="background:#fef2f2; border-color:#fecaca;">
+    <div class="sub-panel-title" style="color:#b91c1c;">
+      <span>⚠️ 新增本月突發／額外支出（自動列入支出並重算結餘）</span>
+      <span style="font-size:0.78rem; color:#b91c1c;">本月額外支出合計：<strong id="ext-exp-subtotal">$0</strong></span>
+    </div>
+    <div class="sub-panel-hint">臨時多出的開銷（如：紅白包、修車、臨時看病、學校雜費）可隨時登錄，並可選擇是「網銀轉帳」或「現金支出」：</div>
+    <div class="add-form">
+      <select id="new-exp-method">
+        <option value="轉帳支出">網銀轉帳</option>
+        <option value="現金支出">現金支出</option>
+      </select>
+      <input type="text" id="new-exp-name" placeholder="輸入額外支出名稱（例：紅包／機車保養）">
+      <input type="number" id="new-exp-amt" placeholder="金額 (元)" min="1">
+      <button class="add-btn add-btn-red" onclick="addExtraExpense()">＋ 新增額外支出</button>
+    </div>
+  </div>
 </div>
 
 <!-- ==================== 區塊三：發薪日 SOP 檢核表 ==================== -->
@@ -283,7 +305,7 @@
   </div>
 </div>
 
-<footer>所有勾選狀態、浮動薪資與親友還款紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
+<footer>所有勾選狀態、浮動薪資、突發額外支出與親友還款紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
 
 <script>
 const budgetData = {
@@ -295,7 +317,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（含舊分期尾款）", 8750],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -327,7 +349,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -358,7 +380,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -388,7 +410,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -418,7 +440,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -447,7 +469,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -477,7 +499,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -506,7 +528,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -534,7 +556,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -563,7 +585,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -592,7 +614,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -621,7 +643,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["小孩電話費（兩人帳戶扣款）", 1700]
+      ["電話費（帳戶自動扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -674,6 +696,7 @@ function selectMonth(m) {
   renderMonth();
 }
 
+// ==================== 浮動收入邏輯 ====================
 function getFloatingIncomes() {
   return JSON.parse(localStorage.getItem(`flt_inc_2027_m${currentMonth}`) || "[]");
 }
@@ -701,6 +724,37 @@ function deleteFloatingIncome(id, event) {
   event.stopPropagation();
   const list = getFloatingIncomes().filter(item => item.id !== id);
   localStorage.setItem(`flt_inc_2027_m${currentMonth}`, JSON.stringify(list));
+  renderMonth();
+}
+
+// ==================== 突發／額外支出邏輯 ====================
+function getExtraExpenses() {
+  return JSON.parse(localStorage.getItem(`ext_exp_2027_m${currentMonth}`) || "[]");
+}
+
+function addExtraExpense() {
+  const methodEl = document.getElementById("new-exp-method");
+  const nameEl = document.getElementById("new-exp-name");
+  const amtEl = document.getElementById("new-exp-amt");
+  const method = methodEl.value;
+  const name = nameEl.value.trim();
+  const amt = parseInt(amtEl.value);
+  if (!name || isNaN(amt) || amt <= 0) {
+    alert("請輸入額外支出名稱（例：紅包／修車）與大於 0 的金額！");
+    return;
+  }
+  const list = getExtraExpenses();
+  list.push({ id: Date.now(), method, name, amt });
+  localStorage.setItem(`ext_exp_2027_m${currentMonth}`, JSON.stringify(list));
+  nameEl.value = "";
+  amtEl.value = "";
+  renderMonth();
+}
+
+function deleteExtraExpense(id, event) {
+  event.stopPropagation();
+  const list = getExtraExpenses().filter(item => item.id !== id);
+  localStorage.setItem(`ext_exp_2027_m${currentMonth}`, JSON.stringify(list));
   renderMonth();
 }
 
@@ -769,7 +823,6 @@ function renderFriendSection() {
   const grandRem = Math.max(0, grandTotal - grandPaid);
   document.getElementById("friend-total-badge").textContent = `已還 ${fmt(grandPaid)} / 剩餘 ${fmt(grandRem)}`;
 
-  // Render logs
   const logListEl = document.getElementById("friend-log-list");
   if (logs.length === 0) {
     logListEl.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; padding:6px 0;">尚無還款登錄紀錄（2027 年 10 月啟動後或平時提前還款時可在此登錄）</div>`;
@@ -797,20 +850,27 @@ function renderMonth() {
   document.getElementById("hustle-30").textContent = fmt(Math.round(fltSum * 0.3));
   document.getElementById("hustle-20").textContent = fmt(fltSum - Math.round(fltSum * 0.5) - Math.round(fltSum * 0.3));
 
+  const extExpList = getExtraExpenses();
+  const extExpSum = extExpList.reduce((acc, item) => acc + item.amt, 0);
+  const extCashSum = extExpList.filter(i => i.method === "現金支出").reduce((acc, item) => acc + item.amt, 0);
+  const extBankSum = extExpSum - extCashSum;
+  document.getElementById("ext-exp-subtotal").textContent = fmt(extExpSum);
+
   const totFixedInc = d.inc.self + d.inc.spouse;
   const totAllInc = totFixedInc + fltSum;
 
   const totAuto = d.autoDeduct.reduce((acc, item) => acc + item[1], 0);
   const totTrf = d.transfer.reduce((acc, item) => acc + item[1], 0);
   const totPre = d.pre.eng + d.pre.ins;
-  const totCash = d.cash.reduce((acc, item) => acc + item[1], 0);
+  const totCashBase = d.cash.reduce((acc, item) => acc + item[1], 0);
 
-  const totBankOut = totAuto + totTrf + totPre;
-  const surplus = totAllInc - totBankOut - totCash;
+  const totBankOut = totAuto + totTrf + totPre + extBankSum;
+  const totCashOut = totCashBase + extCashSum;
+  const surplus = totAllInc - totBankOut - totCashOut;
 
   document.getElementById("stat-inc").textContent = fmt(totAllInc);
   document.getElementById("stat-bank-out").textContent = fmt(totBankOut);
-  document.getElementById("stat-cash-out").textContent = fmt(totCash);
+  document.getElementById("stat-cash-out").textContent = fmt(totCashOut);
   
   const surEl = document.getElementById("stat-surplus");
   surEl.textContent = (surplus > 0 ? "+" : "") + fmt(surplus);
@@ -868,12 +928,12 @@ function renderMonth() {
   const expTbody = document.getElementById("exp-tbody");
   const expChecks = JSON.parse(localStorage.getItem(`exp_chk_2027_m${currentMonth}`) || "{}");
 
-  const makeExpRow = (key, tagClass, tagText, label, amountText) => {
+  const makeExpRow = (key, tagClass, tagText, labelHtml, amountText) => {
     const isChecked = !!expChecks[key];
     return `
       <tr class="check-row ${isChecked ? 'checked' : ''}" data-key="${key}">
         <td class="chk-col"><input type="checkbox" ${isChecked ? 'checked' : ''}></td>
-        <td><span class="tag ${tagClass}">${tagText}</span> ${label}</td>
+        <td><span class="tag ${tagClass}">${tagText}</span> ${labelHtml}</td>
         <td class="num">${amountText}</td>
       </tr>
     `;
@@ -881,12 +941,14 @@ function renderMonth() {
 
   let expRows = "";
 
+  // Group A: Auto-Deduction
   expRows += `<tr class="sec-header"><td colspan="3">🔄 一、帳戶自動扣款（確認戶頭留足金額即可）</td></tr>`;
   d.autoDeduct.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`ded_${idx}`, "tag-ded", "自動扣款", name, fmt(amt));
   });
   expRows += `<tr class="sub-total"><td></td><td>自動扣款小計</td><td class="num">${fmt(totAuto)}</td></tr>`;
 
+  // Group B: Online Transfer / Payment + Pocket Savings
   expRows += `<tr class="sec-header sec-trf"><td colspan="3">📲 二、網銀轉帳／全國繳費網／口袋預存（含台新 $10 手續費）</td></tr>`;
   d.transfer.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`trf_${idx}`, "tag-trf", "轉帳繳費", name, fmt(amt));
@@ -895,13 +957,27 @@ function renderMonth() {
   expRows += makeExpRow("pre_ins", "tag-pre", "口袋預存", "弟弟半年保險預存（轉入連線－口袋帳戶）", fmt(d.pre.ins));
   expRows += `<tr class="sub-total"><td></td><td>轉帳繳費＋口袋預存小計</td><td class="num val-pre">${fmt(totTrf + totPre)}</td></tr>`;
 
+  // Group C: Cash Expenses
   expRows += `<tr class="sec-header sec-csh"><td colspan="3">💵 三、現金支出（發薪日一次領現放入現金袋／預算本）</td></tr>`;
   d.cash.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`csh_${idx}`, "tag-csh", "現金支出", name, fmt(amt));
   });
-  expRows += `<tr class="sub-total"><td></td><td>本月需領現總額小計</td><td class="num" style="color:#c2410c;">${fmt(totCash)}</td></tr>`;
+  expRows += `<tr class="sub-total"><td></td><td>常態現金支出小計</td><td class="num" style="color:#c2410c;">${fmt(totCashBase)}</td></tr>`;
 
-  expRows += `<tr class="sec-header" style="background:#d1fae5; color:#065f46; border-top-color:#6ee7b7;"><td colspan="3">🏦 四、扣除所有支出後的本月剩餘結餘</td></tr>`;
+  // Group D: Sudden / Extra Expenses
+  expRows += `<tr class="sec-header sec-ext"><td colspan="3">⚠️ 四、本月突發／額外支出（臨時新增開銷）</td></tr>`;
+  if (extExpList.length === 0) {
+    expRows += `<tr><td></td><td style="color:var(--muted); font-size:0.82rem;">本月尚無登錄額外支出（可於下方紅框隨時新增）</td><td class="num" style="color:var(--muted);">$0</td></tr>`;
+  } else {
+    extExpList.forEach(item => {
+      const delHtml = `<button class="del-btn" onclick="deleteExtraExpense(${item.id}, event)">刪除</button>`;
+      expRows += makeExpRow(`ext_${item.id}`, "tag-ext", item.method, `${item.name} ${delHtml}`, fmt(item.amt));
+    });
+    expRows += `<tr class="sub-total"><td></td><td>突發／額外支出小計</td><td class="num" style="color:#b91c1c;">${fmt(extExpSum)}</td></tr>`;
+  }
+
+  // Group E: Final Surplus
+  expRows += `<tr class="sec-header" style="background:#d1fae5; color:#065f46; border-top-color:#6ee7b7;"><td colspan="3">🏦 五、扣除所有支出後的本月剩餘結餘</td></tr>`;
   expRows += makeExpRow("sur_transfer", "tag-sur", "剩餘結餘", "本月實際總結餘（轉入國泰世華／浮動分配）", (surplus > 0 ? "+" : "") + fmt(surplus));
 
   expTbody.innerHTML = expRows;
@@ -915,6 +991,7 @@ function renderMonth() {
 
   allExpRows.forEach(tr => {
     tr.onclick = (e) => {
+      if (e.target.classList.contains("del-btn")) return;
       const cb = tr.querySelector("input[type='checkbox']");
       if (e.target !== cb) cb.checked = !cb.checked;
       const key = tr.getAttribute("data-key");
