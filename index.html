@@ -45,9 +45,11 @@
     .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
     .card-inc { border-top: 4px solid var(--primary); }
     .card-exp { border-top: 4px solid #475569; }
+    .card-friend { border-top: 4px solid #0d9488; }
     .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
     .badge-done { background: #d1fae5; color: #065f46; }
+    .badge-teal { background: #ccfbf1; color: #0f766e; }
 
     /* Checklist SOP */
     .sop-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
@@ -78,7 +80,7 @@
     .tag-csh { background: #ffedd5; color: #c2410c; }
     .tag-sur { background: #d1fae5; color: #047857; }
 
-    /* Embedded Floating Income Box */
+    /* Embedded Panels */
     .sub-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 14px; }
     .sub-panel-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
     .sub-panel-hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
@@ -87,20 +89,28 @@
     .split-item span { display: block; font-size: 0.72rem; color: var(--muted); }
     .split-item strong { font-size: 0.92rem; color: var(--primary); }
 
-    /* Add Floating Income Form */
+    /* Forms */
     .add-form { display: flex; gap: 8px; flex-wrap: wrap; }
     .add-form select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; background: white; }
-    .add-form input[type="text"] { flex: 1 1 180px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
+    .add-form input[type="text"] { flex: 1 1 160px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
     .add-form input[type="number"] { flex: 0 1 115px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
     .add-btn { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .add-btn:hover { background: #1d4ed8; }
+    .add-btn-teal { background: #0d9488; }
+    .add-btn-teal:hover { background: #0f766e; }
     .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 6px; text-decoration: none !important; }
 
     /* Progress Bars */
-    .prog-row { margin-bottom: 12px; }
+    .prog-row { margin-bottom: 14px; }
     .prog-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; font-weight: 600; flex-wrap: wrap; gap: 4px; }
+    .prog-sub { font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; }
     .prog-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
     .prog-fill { height: 100%; background: var(--success); border-radius: 99px; transition: width 0.3s; }
+
+    /* Friend Repayment Log List */
+    .log-list { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; padding: 5px 4px; border-bottom: 1px solid #f1f5f9; }
+    .log-item:last-child { border-bottom: none; }
 
     footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin: 20px 0; }
     .reset-btn { background: none; border: 1px solid #cbd5e1; color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
@@ -166,7 +176,7 @@
       <span>⚡ 浮動薪資／兼職／額外收入登錄（依實際時數金額輸入）</span>
       <span style="font-size:0.78rem; color:var(--primary);">本月浮動合計：<strong id="flt-subtotal">$0</strong></span>
     </div>
-    <div class="sub-panel-hint">每次排班時數不同，可直接輸入日期與實領金額（例如：<code>12/12 11:30-00:00 兼職</code> / <code>2585</code>），系統自動併入上方收入並試算 5:3:2 分配：</div>
+    <div class="sub-panel-hint">每次排班時數不同，可直接輸入日期與實領金額（例：<code>12/12 11:30-00:00</code> / <code>2585</code>），系統自動併入上方收入並試算 5:3:2 分配（其中 30% 可直接轉入下方「親友還款專戶」加速清償）：</div>
     <div class="add-form">
       <select id="new-inc-type">
         <option value="浮動兼職">浮動兼職</option>
@@ -239,14 +249,43 @@
   </div>
 </div>
 
-<footer>所有勾選狀態與新增的浮動薪資紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
+<!-- ==================== 區塊五：親友還款專戶（接力清償進度追蹤） ==================== -->
+<div class="card card-friend">
+  <div class="card-title">
+    <div>
+      <span>🤝 親友還款專戶（總計 $59,449｜2027/10 一銀清零後接力啟動）</span>
+    </div>
+    <span class="badge badge-teal" id="friend-total-badge">已還 $0 / 剩餘 $59,449</span>
+  </div>
+  <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">
+    2027 年 9 月第一銀行清零後，原每月 <strong>$4,170</strong> 額度自 10 月起依序接力還清（平日若有兼職 30% 還債金或額外收入，也可隨時在下方登錄提前還款）：
+  </p>
+
+  <div id="friend-bars"></div>
+
+  <!-- 登錄還親友款項表單 -->
+  <div class="sub-panel" style="background:#f0fdfa; border-color:#99f6e4;">
+    <div class="sub-panel-title" style="color:#0f766e;">
+      <span>💸 登錄已轉帳／已還親友款項（即時更新剩餘欠款）</span>
+    </div>
+    <div class="add-form">
+      <select id="friend-target">
+        <option value="friendA">第1順位：朋友 A（$8,500）</option>
+        <option value="friendB">第2順位：朋友 B（淨欠 $3,238）</option>
+        <option value="uncle">第3順位：舅舅（$32,613）</option>
+        <option value="sister">第4順位：妹妹（$15,098）</option>
+      </select>
+      <input type="text" id="friend-note" placeholder="日期與備註（例：2027/10/05 轉帳第1期）">
+      <input type="number" id="friend-amt" placeholder="還款金額 (元)" min="1">
+      <button class="add-btn add-btn-teal" onclick="addFriendPayment()">＋ 登錄還款</button>
+    </div>
+    <div class="log-list" id="friend-log-list"></div>
+  </div>
+</div>
+
+<footer>所有勾選狀態、浮動薪資與親友還款紀錄皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
 
 <script>
-// 分類規則：
-// autoDeduct: 帳戶自動扣款（信貸放連線主帳戶、中信卡行內扣、簽帳卡雲端訂閱、電話費扣款）
-// transfer: 線上轉帳／繳費（含台新全國繳費網 $1,680 + $10 手續費 = $1,690、一銀/親友轉帳、安親班轉帳、哥哥保險轉帳、稅費/教材轉帳、以及轉入連線口袋帳戶之預存）
-// cash: 現金支出（小孩固定回診拿藥 $1,200、家裡電費 $2,000、生活餐費、追星基金）
-
 const budgetData = {
   1: {
     phase: "1月過渡期（自動扣款／轉帳／現金分流｜口袋帳戶起始 $0）",
@@ -256,7 +295,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（含舊分期尾款）", 8750],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -288,7 +327,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -319,7 +358,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -349,7 +388,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -379,7 +418,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -408,7 +447,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -438,7 +477,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -467,7 +506,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -495,7 +534,7 @@ const budgetData = {
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
@@ -511,24 +550,24 @@ const budgetData = {
       ["追星快樂基金（現金專用袋）", 1000]
     ],
     sop: [
-      "🎉 里程碑：本月轉帳繳完第一銀行 $4,170 後，第一銀行正式清零！",
+      "🎉 里程碑：本月轉帳繳完第一銀行 $4,170 後，第一銀行正式清零！下個月起釋放 $4,170 啟動【親友還款專戶】",
       "9/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$10,200，剩餘轉連線【主帳戶】",
       "轉入【口袋帳戶】週期預存 $8,000（英文 $5,000 ＋ 保險 $3,000），月底轉出繳英文 $8,200（剩 $400）"
     ]
   },
   10: {
-    phase: "10月親友還款接力啟動（釋放 $4,170 轉帳還親友）",
+    phase: "10月親友還款專戶正式啟動！（第1順位：朋友 A 第1期）",
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
-      ["親友還款專戶（原一銀額度｜網銀轉帳還親友）", 4170],
+      ["親友還款專戶（轉給第1順位：朋友 A 第1期）", 4170],
       ["安親班月費（網銀轉帳）", 10400],
       ["哥哥保險（玉山月繳網銀轉帳）", 2075]
     ],
@@ -541,23 +580,23 @@ const budgetData = {
     ],
     sop: [
       "10/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
-      "原一銀 $4,170 改轉帳給「親友還款第 1 順位（友人A $8,500）」第 1 期",
+      "原一銀 $4,170 改轉帳給「親友還款第 1 順位：朋友 A（總欠 $8,500）」第 1 期，並在下方親友專戶登錄",
       "轉入【口袋帳戶】週期預存 $7,000（英文 $3,000 ＋ 保險 $4,000）"
     ]
   },
   11: {
-    phase: "11月下半年保費繳納月（11/28 從口袋帳戶轉繳保費 $12,969）",
+    phase: "11月結清朋友 A ＋ 繳弟弟半年保費 $12,969",
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
-      ["親友還款專戶（網銀轉帳還親友）", 4170],
+      ["親友還款專戶（轉給朋友 A 尾款結清 $4,330）", 4170],
       ["安親班月費（網銀轉帳）", 10400],
       ["哥哥保險（玉山月繳網銀轉帳）", 2075]
     ],
@@ -570,23 +609,23 @@ const budgetData = {
     ],
     sop: [
       "11/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
-      "親友還款 $4,170 轉帳結清第 1 順位（友人A），轉入【口袋帳戶】預存 $7,000",
+      "🎉 親友還款 $4,170（加上結餘 $160）轉帳結清第 1 順位「朋友 A（$8,500）」，並在下方親友專戶登錄！",
       "11/28 前從【口袋帳戶】轉出繳清弟弟半年保費 $12,969（保險池存滿 $13,031 → 剩 $62）"
     ]
   },
   12: {
-    phase: "12月年度完美收官（月底繳英文 $8,200＋結餘大豐收）",
+    phase: "12月一次結清朋友 B（$3,238）＋ 月底繳英文 $8,200",
     inc: { self: 41454, spouse: 15000 },
     autoDeduct: [
       ["信用貸款一（連線銀行－主帳戶扣款）", 9538],
       ["信用貸款二（連線銀行－主帳戶扣款）", 2716],
       ["信用卡－中國信託（中信薪轉戶行內扣繳）", 4150],
       ["雲端訂閱（中信簽帳金融卡扣款）", 1600],
-      ["電話費（中信簽帳金融卡扣款）", 1700]
+      ["小孩電話費（兩人帳戶扣款）", 1700]
     ],
     transfer: [
       ["信用卡－台新銀行（全國繳費網 $1,680 ＋ $10 手續費）", 1690],
-      ["親友還款專戶（網銀轉帳還親友）", 4170],
+      ["親友還款專戶（結清朋友 B $3,238 ＋ 餘 $932 存舅舅還款）", 4170],
       ["安親班月費（網銀轉帳）", 10400],
       ["哥哥保險（玉山月繳網銀轉帳）", 2075]
     ],
@@ -599,11 +638,19 @@ const budgetData = {
     ],
     sop: [
       "12/5 固定薪資入帳中信：留 $4,150 ＋ $1,700 扣款，ATM 領出【全部現金】$11,200，剩餘轉連線【主帳戶】",
-      "親友還款 $4,170 轉帳一次結清第 2 順位（友人B $3,238），剩餘轉入第 3 順位",
+      "🎉 親友還款 $4,170 一次結清第 2 順位「朋友 B（淨欠 $3,238）」，剩餘 $932 轉入第 3 順位「舅舅」",
       "轉入【口袋帳戶】預存 $4,000，月底轉出繳英文 $8,200（存滿 $8,400 → 剩 $200）"
     ]
   }
 };
+
+// 親友還款專戶基本資料（總計 $59,449）
+const friendTargets = [
+  { id: "friendA", name: "第 1 順位：朋友 A", total: 8500, detail: "不急著要｜預計 2027/10～11 月（2 個月）結清", color: "#0d9488" },
+  { id: "friendB", name: "第 2 順位：朋友 B", total: 3238, detail: "原欠機票 $4,200 ＋ 門票 $3,600 － 代刷門票 $4,562 ＝ 淨欠 $3,238｜預計 2027/12 一次結清", color: "#0284c7" },
+  { id: "uncle",   name: "第 3 順位：舅舅",   total: 32613, detail: "借款 $27,000 ＋ 包裹 $2,113 ＋ 香煙 $1,700 ＋ 門票 $1,800｜預計 2028/01～08 月接力清償", color: "#d97706" },
+  { id: "sister",  name: "第 4 順位：妹妹",   total: 15098, detail: "不急著還｜預計 2028/09～12 月最後一棒接力清償", color: "#7c3aed" }
+];
 
 let currentMonth = 2;
 const fmt = n => (n < 0 ? "-$" + Math.abs(n).toLocaleString() : "$" + n.toLocaleString());
@@ -657,6 +704,86 @@ function deleteFloatingIncome(id, event) {
   renderMonth();
 }
 
+// ==================== 親友還款專戶邏輯 ====================
+function getFriendLogs() {
+  return JSON.parse(localStorage.getItem("friend_repay_logs_2027") || "[]");
+}
+
+function addFriendPayment() {
+  const target = document.getElementById("friend-target").value;
+  const noteEl = document.getElementById("friend-note");
+  const amtEl = document.getElementById("friend-amt");
+  const note = noteEl.value.trim() || `${currentMonth}月轉帳還款`;
+  const amt = parseInt(amtEl.value);
+  if (isNaN(amt) || amt <= 0) {
+    alert("請輸入大於 0 的還款金額！");
+    return;
+  }
+  const logs = getFriendLogs();
+  logs.push({ id: Date.now(), target, note, amt });
+  localStorage.setItem("friend_repay_logs_2027", JSON.stringify(logs));
+  noteEl.value = "";
+  amtEl.value = "";
+  renderFriendSection();
+}
+
+function deleteFriendPayment(id) {
+  const logs = getFriendLogs().filter(item => item.id !== id);
+  localStorage.setItem("friend_repay_logs_2027", JSON.stringify(logs));
+  renderFriendSection();
+}
+
+function renderFriendSection() {
+  const logs = getFriendLogs();
+  const paidMap = { friendA: 0, friendB: 0, uncle: 0, sister: 0 };
+  logs.forEach(l => { if (paidMap[l.target] !== undefined) paidMap[l.target] += l.amt; });
+
+  let grandTotal = 0;
+  let grandPaid = 0;
+  let barsHtml = "";
+
+  friendTargets.forEach(t => {
+    const paid = paidMap[t.id] || 0;
+    const rem = Math.max(0, t.total - paid);
+    const pct = Math.min(100, Math.round((paid / t.total) * 100));
+    grandTotal += t.total;
+    grandPaid += Math.min(t.total, paid);
+
+    const statusBadge = rem === 0
+      ? `<span style="color:#059669; font-weight:700;">🎉 已結清！(總欠 ${fmt(t.total)})</span>`
+      : `已還 ${fmt(paid)} ／ <strong>剩餘 ${fmt(rem)}</strong>（總欠 ${fmt(t.total)}）`;
+
+    barsHtml += `
+      <div class="prog-row">
+        <div class="prog-header">
+          <span>${t.name}</span>
+          <span>${statusBadge}</span>
+        </div>
+        <div class="prog-sub">${t.detail}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${t.color};"></div></div>
+      </div>
+    `;
+  });
+
+  document.getElementById("friend-bars").innerHTML = barsHtml;
+  const grandRem = Math.max(0, grandTotal - grandPaid);
+  document.getElementById("friend-total-badge").textContent = `已還 ${fmt(grandPaid)} / 剩餘 ${fmt(grandRem)}`;
+
+  // Render logs
+  const logListEl = document.getElementById("friend-log-list");
+  if (logs.length === 0) {
+    logListEl.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; padding:6px 0;">尚無還款登錄紀錄（2027 年 10 月啟動後或平時提前還款時可在此登錄）</div>`;
+  } else {
+    const nameMap = { friendA: "朋友 A", friendB: "朋友 B", uncle: "舅舅", sister: "妹妹" };
+    logListEl.innerHTML = logs.slice().reverse().map(l => `
+      <div class="log-item">
+        <span><strong>【${nameMap[l.target]}】</strong> ${l.note}</span>
+        <span><strong style="color:#0f766e;">${fmt(l.amt)}</strong> <button class="del-btn" onclick="deleteFriendPayment(${l.id})">刪除</button></span>
+      </div>
+    `).join("");
+  }
+}
+
 function renderMonth() {
   const d = budgetData[currentMonth];
   document.getElementById("phase-desc").textContent = d.phase;
@@ -665,7 +792,6 @@ function renderMonth() {
   const fltList = getFloatingIncomes();
   const fltSum = fltList.reduce((acc, item) => acc + item.amt, 0);
 
-  // Update floating income subtotal & 5:3:2 split
   document.getElementById("flt-subtotal").textContent = fmt(fltSum);
   document.getElementById("hustle-50").textContent = fmt(Math.round(fltSum * 0.5));
   document.getElementById("hustle-30").textContent = fmt(Math.round(fltSum * 0.3));
@@ -738,7 +864,7 @@ function renderMonth() {
     };
   });
 
-  // ==================== 2. Render Expense & Allocation Table (3 Distinct Groups) ====================
+  // ==================== 2. Render Expense & Allocation Table ====================
   const expTbody = document.getElementById("exp-tbody");
   const expChecks = JSON.parse(localStorage.getItem(`exp_chk_2027_m${currentMonth}`) || "{}");
 
@@ -755,14 +881,12 @@ function renderMonth() {
 
   let expRows = "";
 
-  // Group A: Auto-Deduction
   expRows += `<tr class="sec-header"><td colspan="3">🔄 一、帳戶自動扣款（確認戶頭留足金額即可）</td></tr>`;
   d.autoDeduct.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`ded_${idx}`, "tag-ded", "自動扣款", name, fmt(amt));
   });
   expRows += `<tr class="sub-total"><td></td><td>自動扣款小計</td><td class="num">${fmt(totAuto)}</td></tr>`;
 
-  // Group B: Online Transfer / Payment + Pocket Savings
   expRows += `<tr class="sec-header sec-trf"><td colspan="3">📲 二、網銀轉帳／全國繳費網／口袋預存（含台新 $10 手續費）</td></tr>`;
   d.transfer.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`trf_${idx}`, "tag-trf", "轉帳繳費", name, fmt(amt));
@@ -771,14 +895,12 @@ function renderMonth() {
   expRows += makeExpRow("pre_ins", "tag-pre", "口袋預存", "弟弟半年保險預存（轉入連線－口袋帳戶）", fmt(d.pre.ins));
   expRows += `<tr class="sub-total"><td></td><td>轉帳繳費＋口袋預存小計</td><td class="num val-pre">${fmt(totTrf + totPre)}</td></tr>`;
 
-  // Group C: Cash Expenses
   expRows += `<tr class="sec-header sec-csh"><td colspan="3">💵 三、現金支出（發薪日一次領現放入現金袋／預算本）</td></tr>`;
   d.cash.forEach(([name, amt], idx) => {
     expRows += makeExpRow(`csh_${idx}`, "tag-csh", "現金支出", name, fmt(amt));
   });
   expRows += `<tr class="sub-total"><td></td><td>本月需領現總額小計</td><td class="num" style="color:#c2410c;">${fmt(totCash)}</td></tr>`;
 
-  // Final Surplus
   expRows += `<tr class="sec-header" style="background:#d1fae5; color:#065f46; border-top-color:#6ee7b7;"><td colspan="3">🏦 四、扣除所有支出後的本月剩餘結餘</td></tr>`;
   expRows += makeExpRow("sur_transfer", "tag-sur", "剩餘結餘", "本月實際總結餘（轉入國泰世華／浮動分配）", (surplus > 0 ? "+" : "") + fmt(surplus));
 
@@ -853,6 +975,7 @@ function resetChecklist() {
 // Init
 initMonthBar();
 renderMonth();
+renderFriendSection();
 </script>
 </body>
 </html>
