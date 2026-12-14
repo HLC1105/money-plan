@@ -43,6 +43,8 @@
 
     /* Cards & Sections */
     .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .card-inc { border-top: 4px solid var(--primary); }
+    .card-exp { border-top: 4px solid #475569; }
     .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
     .badge-done { background: #d1fae5; color: #065f46; }
@@ -52,7 +54,6 @@
     .sop-item:last-child { border-bottom: none; }
     .sop-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; }
     .sop-item.done .sop-text { text-decoration: line-through; color: var(--muted); }
-    .sop-text strong { color: var(--primary); }
 
     /* Tables with Checkboxes */
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
@@ -67,24 +68,35 @@
     tr.sub-total td { font-weight: 700; background: #f1f5f9; }
     .tag { display: inline-block; font-size: 0.72rem; padding: 1px 6px; border-radius: 6px; margin-right: 4px; font-weight: 600; }
     .tag-inc { background: #dbeafe; color: #1d4ed8; }
+    .tag-flt { background: #fef3c7; color: #b45309; }
     .tag-fix { background: #e2e8f0; color: #334155; }
     .tag-pre { background: #ede9fe; color: #6d28d9; }
-    .tag-csh { background: #fef3c7; color: #b45309; }
+    .tag-csh { background: #ffedd5; color: #c2410c; }
     .tag-sur { background: #d1fae5; color: #047857; }
+
+    /* Embedded Hustle & Floating Income Box */
+    .sub-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 14px; }
+    .sub-panel-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .hustle-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hustle-row input { width: 72px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; text-align: center; font-weight: 700; }
+    .hustle-split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
+    .split-item { background: var(--card); border: 1px solid var(--border); padding: 8px 4px; border-radius: 8px; }
+    .split-item span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .split-item strong { font-size: 0.92rem; color: var(--primary); }
+
+    /* Add Floating Income Form */
+    .add-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .add-form input[type="text"] { flex: 1 1 160px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
+    .add-form input[type="number"] { flex: 0 1 110px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; }
+    .add-btn { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .add-btn:hover { background: #1d4ed8; }
+    .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 6px; text-decoration: none !important; }
 
     /* Progress Bars */
     .prog-row { margin-bottom: 12px; }
     .prog-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; font-weight: 600; }
     .prog-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
     .prog-fill { height: 100%; background: var(--success); border-radius: 99px; transition: width 0.3s; }
-
-    /* Side Hustle Calc */
-    .hustle-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #f8fafc; padding: 12px; border-radius: 10px; }
-    .hustle-box input { width: 70px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; text-align: center; font-weight: 700; }
-    .hustle-split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
-    .split-item { background: var(--primary-light); padding: 10px 6px; border-radius: 10px; }
-    .split-item span { display: block; font-size: 0.75rem; color: var(--muted); }
-    .split-item strong { font-size: 1rem; color: var(--primary); }
 
     footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin: 20px 0; }
     .reset-btn { background: none; border: 1px solid #cbd5e1; color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
@@ -100,9 +112,10 @@
 
 <div class="month-bar" id="month-bar"></div>
 
+<!-- 頂部四大核心指標（即時連動浮動收入） -->
 <div class="grid-4">
   <div class="stat-card">
-    <div class="stat-label">本月固定總收入</div>
+    <div class="stat-label">本月總收入（含外快）</div>
     <div class="stat-val val-inc" id="stat-inc">$0</div>
   </div>
   <div class="stat-card">
@@ -114,12 +127,92 @@
     <div class="stat-val val-pre" id="stat-pre">$0</div>
   </div>
   <div class="stat-card">
-    <div class="stat-label">本月純現金結餘</div>
+    <div class="stat-label">本月實際總結餘</div>
     <div class="stat-val" id="stat-surplus">$0</div>
   </div>
 </div>
 
-<!-- 發薪日 SOP 檢核表 -->
+<!-- ==================== 區塊一：本月收入與兼職外快中心 ==================== -->
+<div class="card card-inc">
+  <div class="card-title">
+    <div>
+      <span>💰 本月收入明細（點擊可勾選已入帳）</span>
+      <span class="badge" id="inc-month-badge">2027 年 2 月</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span class="badge badge-done" id="inc-progress">已入帳 0 / 0 項</span>
+      <button class="reset-btn" onclick="resetIncChecks()">重置收入打勾</button>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="chk-col">入帳</th>
+        <th>收入來源／入帳戶頭</th>
+        <th class="num">金額 (TWD)</th>
+      </tr>
+    </thead>
+    <tbody id="inc-tbody"></tbody>
+  </table>
+
+  <!-- 兼職外快計算機（直接併入當月收入） -->
+  <div class="sub-panel">
+    <div class="sub-panel-title">
+      <span>⚡ 兼職外快計算機（自動計入本月總收入）</span>
+      <span style="font-size:0.75rem; color:var(--muted);">預設每場 $1,078</span>
+    </div>
+    <div class="hustle-row">
+      <label for="hustle-count">本月接案：</label>
+      <input type="number" id="hustle-count" min="0" max="60" value="0" oninput="updateHustle()">
+      <span>場 × $</span>
+      <input type="number" id="hustle-rate" min="0" max="50000" value="1078" oninput="updateHustle()">
+      <span>＝ <strong id="hustle-total" style="color:var(--primary); font-size:1.05rem;">$0</strong></span>
+    </div>
+    <div class="hustle-split">
+      <div class="split-item"><span>50% 緊急預備金</span><strong id="hustle-50">$0</strong></div>
+      <div class="split-item"><span>30% 提前還債金</span><strong id="hustle-30">$0</strong></div>
+      <div class="split-item"><span>20% 追星加碼金</span><strong id="hustle-20">$0</strong></div>
+    </div>
+  </div>
+
+  <!-- 隨時新增其他浮動收入 -->
+  <div class="sub-panel">
+    <div class="sub-panel-title">
+      <span>➕ 新增其他浮動收入（如：年終、普發現金、額外支援）</span>
+    </div>
+    <div class="add-form">
+      <input type="text" id="new-inc-name" placeholder="輸入項目名稱（例：普發現金）">
+      <input type="number" id="new-inc-amt" placeholder="金額 (元)" min="1">
+      <button class="add-btn" onclick="addFloatingIncome()">＋ 新增收入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 區塊二：本月支出與資金分配明細 ==================== -->
+<div class="card card-exp">
+  <div class="card-title">
+    <div>
+      <span>📑 本月支出與預存分配（點擊可勾選已繳納／已轉出）</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span class="badge badge-done" id="exp-progress">已核對 0 / 0 項</span>
+      <button class="reset-btn" onclick="resetExpChecks()">重置支出打勾</button>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th class="chk-col">完成</th>
+        <th>支出類別／扣款或轉入戶頭</th>
+        <th class="num">金額 (TWD)</th>
+      </tr>
+    </thead>
+    <tbody id="exp-tbody"></tbody>
+  </table>
+</div>
+
+<!-- ==================== 區塊三：發薪日 SOP 檢核表 ==================== -->
 <div class="card">
   <div class="card-title">
     <span>✅ 發薪日零手續費轉帳 SOP</span>
@@ -128,31 +221,7 @@
   <div id="sop-list"></div>
 </div>
 
-<!-- 收支明細表（支援逐筆勾選已入帳／已繳納／已轉出） -->
-<div class="card">
-  <div class="card-title">
-    <div>
-      <span>📑 本月資金分配明細（點擊可勾選完成）</span>
-      <span class="badge" id="month-badge">2027 年 2 月</span>
-    </div>
-    <div style="display:flex; align-items:center; gap:6px;">
-      <span class="badge badge-done" id="detail-progress">已核對 0 / 0 項</span>
-      <button class="reset-btn" onclick="resetDetailChecks()">重置明細打勾</button>
-    </div>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th class="chk-col">完成</th>
-        <th>類別／項目（目標戶頭）</th>
-        <th class="num">金額 (TWD)</th>
-      </tr>
-    </thead>
-    <tbody id="detail-tbody"></tbody>
-  </table>
-</div>
-
-<!-- 週期預存池累計追蹤 -->
+<!-- ==================== 區塊四：週期預存池累計追蹤 ==================== -->
 <div class="card">
   <div class="card-title">
     <span>🏦 連線銀行「口袋帳戶」週期預存驗證</span>
@@ -174,25 +243,7 @@
   </div>
 </div>
 
-<!-- 兼職外快計算機 -->
-<div class="card">
-  <div class="card-title">
-    <span>⚡ 兼職外快計算機（每場 $1,078）</span>
-    <span class="badge">獨立外掛不混入主預算</span>
-  </div>
-  <div class="hustle-box">
-    <label for="hustle-count">本月接案場次：</label>
-    <input type="number" id="hustle-count" min="0" max="50" value="0" onchange="updateHustle()" onkeyup="updateHustle()">
-    <span>場 ＝ 總計 <strong id="hustle-total" style="color:var(--primary); font-size:1.1rem;">$0</strong></span>
-  </div>
-  <div class="hustle-split">
-    <div class="split-item"><span>50% 緊急預備金</span><strong id="hustle-50">$0</strong></div>
-    <div class="split-item"><span>30% 提前還債金</span><strong id="hustle-30">$0</strong></div>
-    <div class="split-item"><span>20% 追星加碼金</span><strong id="hustle-20">$0</strong></div>
-  </div>
-</div>
-
-<footer>勾選狀態與場次紀錄僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
+<footer>所有勾選狀態、兼職場次與新增的浮動收入皆僅儲存於您的手機／電腦瀏覽器本機，不會上傳網路。</footer>
 
 <script>
 const budgetData = {
@@ -213,7 +264,7 @@ const budgetData = {
       "1/6 前從上海銀行轉 $1,700 進中信活存（供 1/7 YT+Netflix、1/12 Google One 簽帳卡扣款）",
       "上海銀行領出 $6,000 現金作為 1 月壓縮生活費",
       "將剩餘薪水轉入連線銀行，確認信貸 $12,254 扣款與轉繳三張信用卡（$12,230）",
-      "1/26 領到普發現金（$30,000）與年終後，結清延後繳納的安親班（$15,950）與 1 月帳單缺口"
+      "1/26 領到普發現金（可在上方浮動收入新增 $30,000）與年終後，結清延後繳納的安親班與 1 月缺口"
     ]
   },
   2: {
@@ -444,30 +495,201 @@ function selectMonth(m) {
   document.querySelectorAll(".month-btn").forEach((b, idx) => {
     b.classList.toggle("active", idx + 1 === m);
   });
+  loadHustleForMonth();
+  renderMonth();
+}
+
+function getHustleTotal() {
+  const count = Math.max(0, parseInt(document.getElementById("hustle-count").value) || 0);
+  const rate = Math.max(0, parseInt(document.getElementById("hustle-rate").value) || 0);
+  return count * rate;
+}
+
+function loadHustleForMonth() {
+  const saved = JSON.parse(localStorage.getItem(`hustle_2027_m${currentMonth}`) || '{"count":0,"rate":1078}');
+  document.getElementById("hustle-count").value = saved.count;
+  document.getElementById("hustle-rate").value = saved.rate;
+  updateHustleDisplayOnly();
+}
+
+function updateHustleDisplayOnly() {
+  const total = getHustleTotal();
+  document.getElementById("hustle-total").textContent = fmt(total);
+  document.getElementById("hustle-50").textContent = fmt(Math.round(total * 0.5));
+  document.getElementById("hustle-30").textContent = fmt(Math.round(total * 0.3));
+  document.getElementById("hustle-20").textContent = fmt(total - Math.round(total * 0.5) - Math.round(total * 0.3));
+}
+
+function updateHustle() {
+  const count = Math.max(0, parseInt(document.getElementById("hustle-count").value) || 0);
+  const rate = Math.max(0, parseInt(document.getElementById("hustle-rate").value) || 0);
+  localStorage.setItem(`hustle_2027_m${currentMonth}`, JSON.stringify({ count, rate }));
+  updateHustleDisplayOnly();
+  renderMonth();
+}
+
+function getFloatingIncomes() {
+  return JSON.parse(localStorage.getItem(`flt_inc_2027_m${currentMonth}`) || "[]");
+}
+
+function addFloatingIncome() {
+  const nameEl = document.getElementById("new-inc-name");
+  const amtEl = document.getElementById("new-inc-amt");
+  const name = nameEl.value.trim();
+  const amt = parseInt(amtEl.value);
+  if (!name || isNaN(amt) || amt <= 0) {
+    alert("請輸入浮動收入名稱與大於 0 的金額！");
+    return;
+  }
+  const list = getFloatingIncomes();
+  list.push({ id: Date.now(), name, amt });
+  localStorage.setItem(`flt_inc_2027_m${currentMonth}`, JSON.stringify(list));
+  nameEl.value = "";
+  amtEl.value = "";
+  renderMonth();
+}
+
+function deleteFloatingIncome(id, event) {
+  event.stopPropagation();
+  const list = getFloatingIncomes().filter(item => item.id !== id);
+  localStorage.setItem(`flt_inc_2027_m${currentMonth}`, JSON.stringify(list));
   renderMonth();
 }
 
 function renderMonth() {
   const d = budgetData[currentMonth];
   document.getElementById("phase-desc").textContent = d.phase;
-  document.getElementById("month-badge").textContent = `2027 年 ${currentMonth} 月`;
+  document.getElementById("inc-month-badge").textContent = `2027 年 ${currentMonth} 月`;
 
-  const totInc = d.inc.self + d.inc.spouse;
-  const totFixed = d.fixed.reduce((acc, item) => acc + item[1], 0);
+  const hustleTotal = getHustleTotal();
+  const fltList = getFloatingIncomes();
+  const fltSum = fltList.reduce((acc, item) => acc + item.amt, 0);
+
+  const totFixedInc = d.inc.self + d.inc.spouse;
+  const totAllInc = totFixedInc + hustleTotal + fltSum;
+
+  const totFixedExp = d.fixed.reduce((acc, item) => acc + item[1], 0);
   const totCash = d.cash.liv + d.cash.idol;
   const totPre = d.pre.eng + d.pre.ins;
   const extra = d.extraJan || 0;
-  const surplus = totInc - totFixed - extra - totPre - totCash;
+  const surplus = totAllInc - totFixedExp - extra - totPre - totCash;
 
-  document.getElementById("stat-inc").textContent = fmt(totInc);
-  document.getElementById("stat-exp").textContent = fmt(totFixed + CashSafe(totCash) + extra);
+  document.getElementById("stat-inc").textContent = fmt(totAllInc);
+  document.getElementById("stat-exp").textContent = fmt(totFixedExp + totCash + extra);
   document.getElementById("stat-pre").textContent = fmt(totPre);
   
   const surEl = document.getElementById("stat-surplus");
   surEl.textContent = (surplus > 0 ? "+" : "") + fmt(surplus);
   surEl.className = "stat-val " + (surplus >= 0 ? "val-pos" : "val-neg");
 
-  // Render SOP Checklist
+  // ==================== 1. Render Income Table ====================
+  const incTbody = document.getElementById("inc-tbody");
+  const incChecks = JSON.parse(localStorage.getItem(`inc_chk_2027_m${currentMonth}`) || "{}");
+
+  const makeIncRow = (key, tagClass, tagText, labelHtml, amountText) => {
+    const isChecked = !!incChecks[key];
+    return `
+      <tr class="check-row ${isChecked ? 'checked' : ''}" data-key="${key}">
+        <td class="chk-col"><input type="checkbox" ${isChecked ? 'checked' : ''}></td>
+        <td><span class="tag ${tagClass}">${tagText}</span> ${labelHtml}</td>
+        <td class="num">${amountText}</td>
+      </tr>
+    `;
+  };
+
+  let incRows = "";
+  incRows += makeIncRow("inc_self", "tag-inc", "固定收入", "本人薪資實領（入薪轉戶）", fmt(d.inc.self));
+  incRows += makeIncRow("inc_spouse", "tag-inc", "固定收入", "配偶固定家用（入連線銀行）", fmt(d.inc.spouse));
+  
+  if (hustleTotal > 0) {
+    const c = document.getElementById("hustle-count").value;
+    incRows += makeIncRow("inc_hustle", "tag-flt", "兼職外快", `兼職接案收入（${c} 場）`, fmt(hustleTotal));
+  }
+
+  fltList.forEach(item => {
+    const delHtml = `<button class="del-btn" onclick="deleteFloatingIncome(${item.id}, event)">刪除</button>`;
+    incRows += makeIncRow(`flt_${item.id}`, "tag-flt", "浮動收入", `${item.name} ${delHtml}`, fmt(item.amt));
+  });
+
+  incRows += `<tr class="sub-total"><td></td><td>本月總收入合計（固定＋外快＋浮動）</td><td class="num val-inc">${fmt(totAllInc)}</td></tr>`;
+  incTbody.innerHTML = incRows;
+
+  const allIncRows = incTbody.querySelectorAll("tr.check-row");
+  const updateIncBadge = () => {
+    const done = incTbody.querySelectorAll("tr.check-row.checked").length;
+    document.getElementById("inc-progress").textContent = `已入帳 ${done} / ${allIncRows.length} 項`;
+  };
+  updateIncBadge();
+
+  allIncRows.forEach(tr => {
+    tr.onclick = (e) => {
+      if (e.target.classList.contains("del-btn")) return;
+      const cb = tr.querySelector("input[type='checkbox']");
+      if (e.target !== cb) cb.checked = !cb.checked;
+      const key = tr.getAttribute("data-key");
+      incChecks[key] = cb.checked;
+      localStorage.setItem(`inc_chk_2027_m${currentMonth}`, JSON.stringify(incChecks));
+      tr.classList.toggle("checked", cb.checked);
+      updateIncBadge();
+    };
+  });
+
+  // ==================== 2. Render Expense & Allocation Table ====================
+  const expTbody = document.getElementById("exp-tbody");
+  const expChecks = JSON.parse(localStorage.getItem(`exp_chk_2027_m${currentMonth}`) || "{}");
+
+  const makeExpRow = (key, tagClass, tagText, label, amountText) => {
+    const isChecked = !!expChecks[key];
+    return `
+      <tr class="check-row ${isChecked ? 'checked' : ''}" data-key="${key}">
+        <td class="chk-col"><input type="checkbox" ${isChecked ? 'checked' : ''}></td>
+        <td><span class="tag ${tagClass}">${tagText}</span> ${label}</td>
+        <td class="num">${amountText}</td>
+      </tr>
+    `;
+  };
+
+  let expRows = "";
+  d.fixed.forEach(([name, amt], idx) => {
+    expRows += makeExpRow(`fix_${idx}`, "tag-fix", "固定支出", name, fmt(amt));
+  });
+  if (extra > 0) {
+    expRows += makeExpRow("fix_extra", "tag-fix", "1月過渡", "先繳弟弟保費($12,969)＋英文班($8,200)", fmt(extra));
+  }
+  expRows += `<tr class="sub-total"><td></td><td>固定支出小計</td><td class="num">${fmt(totFixedExp + extra)}</td></tr>`;
+
+  expRows += makeExpRow("pre_eng", "tag-pre", "口袋預存", "弟弟英文班預存（轉入連線口袋帳戶）", fmt(d.pre.eng));
+  expRows += makeExpRow("pre_ins", "tag-pre", "口袋預存", "弟弟半年保險預存（轉入連線口袋帳戶）", fmt(d.pre.ins));
+  expRows += `<tr class="sub-total"><td></td><td>口袋週期預存小計</td><td class="num val-pre">${fmt(totPre)}</td></tr>`;
+
+  expRows += makeExpRow("csh_liv", "tag-csh", "現金預算", "生活餐費＋日用雜支（已領現放預算本）", fmt(d.cash.liv));
+  expRows += makeExpRow("csh_idol", "tag-csh", "現金預算", "追星快樂基金（已領現／存專用袋）", fmt(d.cash.idol));
+  expRows += `<tr class="sub-total"><td></td><td>現金預算本小計</td><td class="num">${fmt(totCash)}</td></tr>`;
+
+  expRows += makeExpRow("sur_transfer", "tag-sur", "剩餘結餘", "本月實際總結餘（轉入國泰世華／外快分配）", (surplus > 0 ? "+" : "") + fmt(surplus));
+
+  expTbody.innerHTML = expRows;
+
+  const allExpRows = expTbody.querySelectorAll("tr.check-row");
+  const updateExpBadge = () => {
+    const done = expTbody.querySelectorAll("tr.check-row.checked").length;
+    document.getElementById("exp-progress").textContent = `已核對 ${done} / ${allExpRows.length} 項`;
+  };
+  updateExpBadge();
+
+  allExpRows.forEach(tr => {
+    tr.onclick = (e) => {
+      const cb = tr.querySelector("input[type='checkbox']");
+      if (e.target !== cb) cb.checked = !cb.checked;
+      const key = tr.getAttribute("data-key");
+      expChecks[key] = cb.checked;
+      localStorage.setItem(`exp_chk_2027_m${currentMonth}`, JSON.stringify(expChecks));
+      tr.classList.toggle("checked", cb.checked);
+      updateExpBadge();
+    };
+  });
+
+  // ==================== 3. Render SOP Checklist ====================
   const sopList = document.getElementById("sop-list");
   sopList.innerHTML = "";
   const savedChecks = JSON.parse(localStorage.getItem(`sop_2027_m${currentMonth}`) || "{}");
@@ -485,68 +707,7 @@ function renderMonth() {
     sopList.appendChild(div);
   });
 
-  // Render Checkable Detail Table
-  const tbody = document.getElementById("detail-tbody");
-  const detailChecks = JSON.parse(localStorage.getItem(`detail_chk_2027_m${currentMonth}`) || "{}");
-
-  const makeCheckRow = (key, tagClass, tagText, label, amountText) => {
-    const isChecked = !!detailChecks[key];
-    return `
-      <tr class="check-row ${isChecked ? 'checked' : ''}" data-key="${key}">
-        <td class="chk-col"><input type="checkbox" ${isChecked ? 'checked' : ''}></td>
-        <td><span class="tag ${tagClass}">${tagText}</span> ${label}</td>
-        <td class="num">${amountText}</td>
-      </tr>
-    `;
-  };
-
-  let rows = "";
-  rows += makeCheckRow("inc_self", "tag-inc", "收入", "本人薪資實領（已入帳）", fmt(d.inc.self));
-  rows += makeCheckRow("inc_spouse", "tag-inc", "收入", "配偶固定家用（已匯入連線銀行）", fmt(d.inc.spouse));
-  rows += `<tr class="sub-total"><td></td><td>固定總收入小計</td><td class="num val-inc">${fmt(totInc)}</td></tr>`;
-
-  d.fixed.forEach(([name, amt], idx) => {
-    rows += makeCheckRow(`fix_${idx}`, "tag-fix", "固定", name, fmt(amt));
-  });
-  if (extra > 0) {
-    rows += makeCheckRow("fix_extra", "tag-fix", "1月過渡", "先繳弟弟保費($12,969)＋英文班($8,200)", fmt(extra));
-  }
-  rows += `<tr class="sub-total"><td></td><td>固定支出小計</td><td class="num">${fmt(totFixed + extra)}</td></tr>`;
-
-  rows += makeCheckRow("pre_eng", "tag-pre", "預存", "弟弟英文班預存（轉入連線口袋帳戶）", fmt(d.pre.eng));
-  rows += makeCheckRow("pre_ins", "tag-pre", "預存", "弟弟半年保險預存（轉入連線口袋帳戶）", fmt(d.pre.ins));
-  rows += `<tr class="sub-total"><td></td><td>口袋週期預存小計</td><td class="num val-pre">${fmt(totPre)}</td></tr>`;
-
-  rows += makeCheckRow("csh_liv", "tag-csh", "現金", "生活餐費＋日用雜支（已領現放預算本）", fmt(d.cash.liv));
-  rows += makeCheckRow("csh_idol", "tag-csh", "現金", "追星快樂基金（已領現／存專用袋）", fmt(d.cash.idol));
-  rows += `<tr class="sub-total"><td></td><td>現金預算本小計</td><td class="num">${fmt(totCash)}</td></tr>`;
-
-  rows += makeCheckRow("sur_transfer", "tag-sur", "結餘", "當月純現金結餘（已轉入國泰世華金庫）", (surplus > 0 ? "+" : "") + fmt(surplus));
-
-  tbody.innerHTML = rows;
-
-  // Bind click events to all checkable rows
-  const allCheckRows = tbody.querySelectorAll("tr.check-row");
-  const updateProgressBadge = () => {
-    const totalCount = allCheckRows.length;
-    const doneCount = tbody.querySelectorAll("tr.check-row.checked").length;
-    document.getElementById("detail-progress").textContent = `已核對 ${doneCount} / ${totalCount} 項`;
-  };
-  updateProgressBadge();
-
-  allCheckRows.forEach(tr => {
-    tr.onclick = (e) => {
-      const cb = tr.querySelector("input[type='checkbox']");
-      if (e.target !== cb) cb.checked = !cb.checked;
-      const key = tr.getAttribute("data-key");
-      detailChecks[key] = cb.checked;
-      localStorage.setItem(`detail_chk_2027_m${currentMonth}`, JSON.stringify(detailChecks));
-      tr.classList.toggle("checked", cb.checked);
-      updateProgressBadge();
-    };
-  });
-
-  // Calculate Pool Balances up to currentMonth
+  // ==================== 4. Pool Balances ====================
   let bEng = 0, bIns = 0;
   for (let m = 2; m <= currentMonth; m++) {
     bEng += budgetData[m].pre.eng;
@@ -560,33 +721,24 @@ function renderMonth() {
   document.getElementById("ins-pool-bar").style.width = currentMonth === 1 ? "0%" : Math.min(100, Math.round((bIns / 12969) * 100)) + "%";
 }
 
-function CashSafe(n) { return n || 0; }
+function resetIncChecks() {
+  localStorage.removeItem(`inc_chk_2027_m${currentMonth}`);
+  renderMonth();
+}
+
+function resetExpChecks() {
+  localStorage.removeItem(`exp_chk_2027_m${currentMonth}`);
+  renderMonth();
+}
 
 function resetChecklist() {
   localStorage.removeItem(`sop_2027_m${currentMonth}`);
   renderMonth();
 }
 
-function resetDetailChecks() {
-  localStorage.removeItem(`detail_chk_2027_m${currentMonth}`);
-  renderMonth();
-}
-
-function updateHustle() {
-  const count = Math.max(0, parseInt(document.getElementById("hustle-count").value) || 0);
-  localStorage.setItem("hustle_count_2027", count);
-  const total = count * 1078;
-  document.getElementById("hustle-total").textContent = fmt(total);
-  document.getElementById("hustle-50").textContent = fmt(Math.round(total * 0.5));
-  document.getElementById("hustle-30").textContent = fmt(Math.round(total * 0.3));
-  document.getElementById("hustle-20").textContent = fmt(total - Math.round(total * 0.5) - Math.round(total * 0.3));
-}
-
 // Init
 initMonthBar();
-const savedHustle = localStorage.getItem("hustle_count_2027");
-if (savedHustle) document.getElementById("hustle-count").value = savedHustle;
-updateHustle();
+loadHustleForMonth();
 renderMonth();
 </script>
 </body>
